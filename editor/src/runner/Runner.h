@@ -110,6 +110,15 @@ namespace seri::editor
 			projectPath = launcherLayer->GetProjectPath();
 
 			LIB_LOGGER(info, editor) << "seri game engine - launcher loop stopped";
+
+			if (!projectPath.empty())
+			{
+				seri::WindowManager::SetWindowTitle(fmt::format("{} - {}", kWindowTitle, seri::project::ProjectManager::GetName()).c_str());
+				seri::WindowManager::SetWindowSize(kEditorWidth, kEditorHeight);
+				seri::RenderingManager::SetViewport(0, 0, seri::WindowManager::GetWidth(), seri::WindowManager::GetHeight());
+
+				RunFrame(launcherLayerManager);
+			}
 		}
 
 		void RunEditor(std::filesystem::path& projectPath)
@@ -118,10 +127,6 @@ namespace seri::editor
 			{
 				return;
 			}
-
-			seri::WindowManager::SetWindowTitle(fmt::format("{} - {}", kWindowTitle, seri::project::ProjectManager::GetName()).c_str());
-			seri::WindowManager::SetWindowSize(kEditorWidth, kEditorHeight);
-			seri::RenderingManager::SetViewport(0, 0, seri::WindowManager::GetWidth(), seri::WindowManager::GetHeight());
 
 			seri::LayerManager editorLayerManager{};
 			editorLayerManager.AddLayer(std::make_shared<seri::CoreLayer>());

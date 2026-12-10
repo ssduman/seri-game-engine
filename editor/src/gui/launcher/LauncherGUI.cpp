@@ -101,6 +101,13 @@ namespace seri::editor
 
 		ImGui::Dummy(ImVec2(0.0f, 32.0f));
 
+		if (!_projectPath.empty())
+		{
+			DrawCenteredText(fmt::format("Loading {}...", seri::project::ProjectManager::GetName()).c_str());
+			ImGui::End();
+			return;
+		}
+
 		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - buttonWidth * 2.0f - buttonSpacing) * 0.5f);
 		if (ImGui::Button("Create Project", ImVec2(buttonWidth, buttonHeight)))
 		{
