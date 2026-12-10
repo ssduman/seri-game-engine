@@ -1,3 +1,8 @@
+Unreleased
+* Added loading frame while opening a project
+* Added job system
+* Parallelized asset loading
+
 v0.3.0 - 2026-10-05
 * Fixed normal calculation
 * Fixed gizmo and picking overleap issue

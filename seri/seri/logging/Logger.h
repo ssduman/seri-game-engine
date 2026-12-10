@@ -122,3 +122,7 @@ namespace seri
 #define LIB_LOGGER(level, module) \
 	if (!::seri::Logger::ShouldLog(::seri::LogLevel::level)) {} else \
 		::seri::LogStream(::seri::LogLevel::level, #module, ::seri::Logger::TrimPath(__FILE__), __LINE__, __FUNCTION__).Stream()
+
+#define LIB_LOGGER_AT(level, module, file, line, function) \
+	if (!::seri::Logger::ShouldLog(::seri::LogLevel::level)) {} else \
+		::seri::LogStream(::seri::LogLevel::level, module, ::seri::Logger::TrimPath(file), line, function).Stream()

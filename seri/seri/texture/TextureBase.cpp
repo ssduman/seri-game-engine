@@ -14,7 +14,7 @@ namespace seri
 {
 	void* TextureBase::LoadTexture(const std::string& texturePath, int& width, int& height, int& components, bool flip)
 	{
-		stbi_set_flip_vertically_on_load(flip);
+		stbi_set_flip_vertically_on_load_thread(flip);
 		void* image = stbi_load(texturePath.c_str(), &width, &height, &components, 0);
 		if (!image)
 		{
@@ -25,7 +25,7 @@ namespace seri
 
 	void* TextureBase::LoadTexture(const void* data, unsigned int size, int& width, int& height, int& components, bool flip)
 	{
-		stbi_set_flip_vertically_on_load(flip);
+		stbi_set_flip_vertically_on_load_thread(flip);
 		void* image = stbi_load_from_memory((const stbi_uc*)data, size, &width, &height, &components, 0);
 		if (!image)
 		{

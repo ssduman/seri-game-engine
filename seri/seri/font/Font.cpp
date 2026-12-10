@@ -18,12 +18,11 @@ namespace seri::font
 		type = seri::asset::AssetType::font;
 	}
 
-	bool Font::Load(const std::string& path, const FontDesc& desc)
+	bool Font::Decode(const std::string& path, const FontDesc& desc)
 	{
 		_desc = desc;
 		_glyphs.clear();
 		_kernings.clear();
-		_atlas = nullptr;
 
 		FT_Library library = nullptr;
 		FT_Error error = FT_Init_FreeType(&library);
@@ -228,20 +227,32 @@ namespace seri::font
 		FT_Done_Face(face);
 		FT_Done_FreeType(library);
 
+		_atlasBuffer = atlasBuffer;
+		_atlasSize = atlasSize;
+
+		return true;
+	}
+
+	void Font::Build()
+	{
+		if (!_atlasBuffer)
+		{
+			return;
+		}
+
 		TextureDesc textureDesc{};
 		textureDesc.flip = false;
 		textureDesc.format = TextureFormat::red__red8ubyte;
 
 		_atlas = TextureBase::Create();
-		_atlas->Init(textureDesc, atlasBuffer, atlasSize, atlasSize, 1);
+		_atlas->Init(textureDesc, _atlasBuffer, _atlasSize, _atlasSize, 1);
+		_atlasBuffer = nullptr;
 
 		LIB_LOGGER(info, font) << "loaded font: " << _familyName << " " << _styleName
 			<< ", size: " << _desc.pixelSize
 			<< ", glyphs: " << _glyphs.size()
 			<< ", kernings: " << _kernings.size()
-			<< ", atlas: " << atlasSize << "x" << atlasSize;
-
-		return true;
+			<< ", atlas: " << _atlasSize << "x" << _atlasSize;
 	}
 
 	const Glyph* Font::GetGlyph(uint32_t unicode) const

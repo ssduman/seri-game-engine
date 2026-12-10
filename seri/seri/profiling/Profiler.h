@@ -23,3 +23,4 @@ namespace seri::profiling
 #define SERI_PROFILER_ZONE_SCOPED_C(color) ZoneScopedC(tracy::Color::color)
 #define SERI_PROFILER_ZONE_TRANSIENT(name) ZoneTransientN(___tracy_scoped_zone, name, true)
 #define SERI_PROFILER_ZONE_NAME(text, size) ZoneName(text, size)
+#define SERI_PROFILER_THREAD_NAME(name) tracy::SetThreadName(name)

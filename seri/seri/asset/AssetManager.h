@@ -193,6 +193,7 @@ namespace seri::asset
 		const char* kDefaultShaderName = "pbr.sshader";
 
 		static constexpr int kRescanDelayMs = 400;
+		static constexpr int kLoadBatchPerThread = 4;
 
 		const char* kAssetMetaExtension = "smeta";
 		const char* kAssetSceneExtension = "sscene";
@@ -223,6 +224,7 @@ namespace seri::asset
 
 	private:
 		void SaveAssetInternal(uint64_t id, const seri::asset::AssetMetadata& metadata);
+		void RunLoadTasks(const std::vector<seri::asset::AssetMetadata>& metadataList);
 		void RememberPath(const std::filesystem::path& path);
 		void ForgetPath(const std::filesystem::path& path);
 		bool IsPendingStable();

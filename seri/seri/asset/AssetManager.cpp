@@ -1,7 +1,10 @@
 #include "Seripch.h"
 
 #include "seri/asset/AssetManager.h"
+#include "seri/asset/AssetLoadTask.h"
 #include "seri/font/Font.h"
+#include "seri/job/JobSystem.h"
+#include "seri/profiling/ScopedTimer.h"
 #include "seri/scene/Prefab.h"
 #include "seri/scene/SceneManager.h"
 #include "seri/shader/ShaderLibrary.h"
@@ -206,8 +209,15 @@ namespace seri::asset
 		std::unordered_map<std::string, FileState> scanStates;
 		scanStates[GetPathKey(_assetTreeRoot.path)] = GetFileState(_assetTreeRoot.path);
 
-		BuildAssetTree(_assetTreeRoot, scanStates);
-		LoadAfterUpdate();
+		{
+			seri::profiling::ScopedTimer timer("asset", "asset tree built");
+			BuildAssetTree(_assetTreeRoot, scanStates);
+		}
+
+		{
+			seri::profiling::ScopedTimer timer("asset", "assets loaded");
+			LoadAfterUpdate();
+		}
 
 		{
 			std::lock_guard<std::mutex> lock(_watcherMutex);
@@ -387,6 +397,76 @@ namespace seri::asset
 		}
 	}
 
+	void asset::AssetManager::RunLoadTasks(const std::vector<seri::asset::AssetMetadata>& metadataList)
+	{
+		SERI_PROFILER_ZONE_SCOPED;
+
+		seri::profiling::ScopedTimer timer("asset", "load tasks finished");
+
+		std::vector<std::unique_ptr<AssetLoadTask>> tasks;
+		for (const auto& metadata : metadataList)
+		{
+			if (metadata.id == 0 || _assetCache.find(metadata.id) != _assetCache.end())
+			{
+				continue;
+			}
+
+			try
+			{
+				std::unique_ptr<AssetLoadTask> task = AssetLoadTask::Create(metadata);
+				if (task)
+				{
+					tasks.push_back(std::move(task));
+				}
+			}
+			catch (const std::exception& e)
+			{
+				LIB_LOGGER(error, asset) << "loading asset " << metadata.source.string() << " failed: " << e.what();
+			}
+		}
+
+		int count = static_cast<int>(tasks.size());
+		int batchSize = (seri::JobSystem::GetWorkerCount() + 1) * kLoadBatchPerThread;
+
+		for (int beg = 0; beg < count; beg += batchSize)
+		{
+			int end = std::min(beg + batchSize, count);
+
+			seri::JobSystem::ParallelFor(end - beg, [&tasks, beg](int index)
+				{
+					AssetLoadTask& task = *tasks[beg + index];
+
+					try
+					{
+						task.Decode();
+					}
+					catch (const std::exception& e)
+					{
+						LIB_LOGGER(error, asset) << "loading asset " << task.GetMetadata().source.string() << " failed: " << e.what();
+					}
+				}
+			);
+
+			for (int i = beg; i < end; i++)
+			{
+				AssetLoadTask& task = *tasks[i];
+
+				try
+				{
+					std::shared_ptr<AssetBase> asset = task.Finish();
+					if (asset)
+					{
+						AddAsset(task.GetMetadata().id, asset);
+					}
+				}
+				catch (const std::exception& e)
+				{
+					LIB_LOGGER(error, asset) << "loading asset " << task.GetMetadata().source.string() << " failed: " << e.what();
+				}
+			}
+		}
+	}
+
 	void asset::AssetManager::LoadAfterUpdate()
 	{
 		auto GetShader = [&](const seri::asset::AssetMetadata& metadata) -> std::shared_ptr<AssetBase>
@@ -401,74 +481,6 @@ namespace seri::asset
 					shader->Init(metadata.source.string());
 					shader->id = metadata.id;
 					_assetCache[metadata.id] = shader;
-				}
-				return _assetCache[metadata.id];
-			};
-
-		auto GetTexture = [&](const seri::asset::AssetMetadata& metadata) -> std::shared_ptr<AssetBase>
-			{
-				if (metadata.id == 0)
-				{
-					return nullptr;
-				}
-				if (_assetCache.find(metadata.id) == _assetCache.end())
-				{
-					seri::TextureDesc desc{};
-					desc.wrapS = seri::TextureWrap::repeat;
-					desc.wrapT = seri::TextureWrap::repeat;
-					desc.minFilter = seri::TextureMinFilter::linear_mipmap_linear;
-					desc.anisotropy = 16.0f;
-
-					std::shared_ptr<seri::TextureBase> texture = seri::TextureBase::Create();
-					texture->Init(desc, metadata.source.string());
-					texture->id = metadata.id;
-					_assetCache[metadata.id] = texture;
-				}
-				return _assetCache[metadata.id];
-			};
-
-		auto GetFont = [&](const seri::asset::AssetMetadata& metadata) -> std::shared_ptr<AssetBase>
-			{
-				if (metadata.id == 0)
-				{
-					return nullptr;
-				}
-				if (_assetCache.find(metadata.id) == _assetCache.end())
-				{
-					std::shared_ptr<seri::font::Font> font = std::make_shared<seri::font::Font>();
-					if (!font->Load(metadata.source.string(), seri::font::FontDesc{}))
-					{
-						return nullptr;
-					}
-					font->id = metadata.id;
-					_assetCache[metadata.id] = font;
-				}
-				return _assetCache[metadata.id];
-			};
-
-		auto GetMesh = [&](const seri::asset::AssetMetadata& metadata) -> std::shared_ptr<AssetBase>
-			{
-				if (metadata.id == 0)
-				{
-					return nullptr;
-				}
-				if (_assetCache.find(metadata.id) == _assetCache.end())
-				{
-					YAML::Node root{};
-					if (std::filesystem::exists(metadata.meta))
-					{
-						root = YAML::LoadFile(metadata.meta.string());
-					}
-
-					std::shared_ptr<seri::Model> model = seri::asset::MeshAsset::Deserialize(root["Model"], metadata);
-					if (!model)
-					{
-						return nullptr;
-					}
-
-					model->Build();
-					model->id = metadata.id;
-					_assetCache[metadata.id] = model;
 				}
 				return _assetCache[metadata.id];
 			};
@@ -503,6 +515,8 @@ namespace seri::asset
 				seri::ShaderLibrary::AddGLSL(metadata.source);
 			}
 		}
+
+		RunLoadTasks(metadataList);
 
 		for (const auto& metadata : metadataList)
 		{
@@ -543,12 +557,7 @@ namespace seri::asset
 
 							for (auto& textureData : material->textureIDs)
 							{
-								std::shared_ptr<TextureBase> texture = nullptr;
-								if (textureData.id != 0)
-								{
-									texture = std::dynamic_pointer_cast<TextureBase>(GetTexture(FindMetadata(textureData.id)));
-								}
-								material->SetTexture(textureData.name, texture);
+								material->SetTexture(textureData.name, GetAssetByID<TextureBase>(textureData.id));
 							}
 							material->textureIDs = {};
 						}
@@ -559,24 +568,9 @@ namespace seri::asset
 							GetShader(metadata);
 						}
 						break;
-					case seri::asset::AssetType::texture:
-						{
-							GetTexture(metadata);
-						}
-						break;
 					case seri::asset::AssetType::sound:
 						{
 							seri::sound::SoundManager::AddSound(metadata.id, metadata.source);
-						}
-						break;
-					case seri::asset::AssetType::mesh:
-						{
-							GetMesh(metadata);
-						}
-						break;
-					case seri::asset::AssetType::font:
-						{
-							GetFont(metadata);
 						}
 						break;
 					case seri::asset::AssetType::prefab:

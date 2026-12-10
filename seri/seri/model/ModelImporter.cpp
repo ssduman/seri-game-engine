@@ -75,7 +75,6 @@ namespace seri
 			mesh->inverseNodeTransform = glm::inverse(mesh->transformation);
 			mesh->nodeData = nodeData;
 			mesh->boneNameToIndexMap = _boneNameToIndexMap;
-			mesh->Build();
 		}
 
 		std::string hasSkel = ai_scene->HasSkeletons() ? "y" : "n";

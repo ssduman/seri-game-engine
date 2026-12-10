@@ -3,6 +3,7 @@
 #include "seri/core/Seri.h"
 #include "seri/core/TimeWrapper.h"
 #include "seri/core/Application.h"
+#include "seri/job/JobSystem.h"
 #include "seri/graphic/Graphic.h"
 #include "seri/asset/AssetManager.h"
 #include "seri/input/InputManager.h"
@@ -40,6 +41,7 @@ namespace seri
 		{
 			srand(static_cast<unsigned int>(time(0)));
 
+			JobSystem::Init();
 			asset::AssetManager::Init();
 			TimeWrapper::Init();
 			Application::Init();
@@ -103,6 +105,7 @@ namespace seri
 		{
 			system::ScriptSystem::Reset();
 			system::PhysicsSystem::Shutdown();
+			JobSystem::Shutdown();
 		}
 
 		void OnPreUpdate() override

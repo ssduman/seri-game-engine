@@ -9,6 +9,8 @@
 #include "seri/core/Application.h"
 #include "seri/core/TimeWrapper.h"
 
+#include "seri/job/JobSystem.h"
+
 #include "seri/layer/Layer.h"
 #include "seri/layer/CoreLayer.h"
 

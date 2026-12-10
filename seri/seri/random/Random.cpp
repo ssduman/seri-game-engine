@@ -4,11 +4,11 @@
 
 namespace seri
 {
-	static std::mt19937 sRandom_f{ std::random_device{}() };
-	static std::uniform_real_distribution<float> sDist_f(0.0f, 1.0f);
+	static thread_local std::mt19937 sRandom_f{ std::random_device{}() };
+	static thread_local std::uniform_real_distribution<float> sDist_f(0.0f, 1.0f);
 
-	static std::mt19937_64 sRandom_uint64{ std::random_device{}() };
-	static std::uniform_int_distribution<uint64_t> sDist_uint64;
+	static thread_local std::mt19937_64 sRandom_uint64{ std::random_device{}() };
+	static thread_local std::uniform_int_distribution<uint64_t> sDist_uint64;
 
 	float Random::Range(float min, float max)
 	{

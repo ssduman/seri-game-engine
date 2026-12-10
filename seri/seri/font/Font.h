@@ -50,7 +50,8 @@ namespace seri::font
 	public:
 		Font();
 
-		bool Load(const std::string& path, const FontDesc& desc);
+		bool Decode(const std::string& path, const FontDesc& desc);
+		void Build();
 
 		const Glyph* GetGlyph(uint32_t unicode) const;
 		float GetKerning(uint32_t left, uint32_t right) const;
@@ -83,6 +84,8 @@ namespace seri::font
 		std::unordered_map<uint32_t, Glyph> _glyphs{};
 		std::unordered_map<uint64_t, float> _kernings{};
 		std::shared_ptr<TextureBase> _atlas{};
+		unsigned char* _atlasBuffer{ nullptr };
+		int _atlasSize{ 0 };
 
 	};
 }
