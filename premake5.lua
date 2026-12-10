@@ -1,5 +1,7 @@
 is_windows = os.target() == "windows"
 
+premake.tools.gcc.tools.ar = "gcc-ar"
+
 platform_name = is_windows and "win" or "linux"
 outputdir = platform_name .. "-%{cfg.buildcfg:lower()}-x64"
 
@@ -29,6 +31,7 @@ Lib["assimp_debug"] = is_windows and "assimp-vc145-mtd" or "assimpd"
 include "scripts/actions/install.lua"
 include "scripts/actions/generate.lua"
 include "scripts/actions/build.lua"
+include "scripts/actions/open.lua"
 include "scripts/actions/package.lua"
 include "scripts/actions/docs.lua"
 include "scripts/actions/help.lua"
@@ -38,6 +41,13 @@ workspace "Seri Game Engine"
   startproject "Editor"
   configurations { "Debug", "Release" }
   multiprocessorcompile "On"
+
+  filter "system:windows"
+    toolsversion "14.51.36231"
+    systemversion "10.0.26100.0"
+  filter "system:linux"
+    toolset "gcc-15"
+  filter {}
 
   group "Core"
     include "seri"

@@ -4,6 +4,23 @@
 * Packages distributed with this project: `glad`, `tracy`
 * Binaries distributed with this project: `Premake`
 
+## Requirements
+
+### Windows
+
+* Visual Studio 2026 or Visual Studio Build Tools 2026:
+    - Workload: `Desktop development with C++`
+    - Component: `MSVC Build Tools v14.51 for x64/x86`
+    - Component: `Windows 11 SDK 10.0.26100`
+
+### Linux
+
+* GCC 15 or newer
+
+### Clang
+
+* Clang 21 or newer
+
 ## Actions
 
 * Utility actions
@@ -47,7 +64,14 @@ cd seri-game-engine
     - `--config=[debug|release]`
     - `--rebuild` to rebuild
 
-### 6. Project
+### 6. Open
+
+* For Linux: `./seri.sh open`
+* For Windows: `seri.bat open`
+    - Debug is default
+    - `--config=[debug|release]`
+
+### 7. Project
 
 * Select a `sproject` inside `projects/` or create a new project
 

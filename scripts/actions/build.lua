@@ -1,7 +1,7 @@
 newoption {
   trigger = "config",
   value = "CONFIG",
-  description = "Configuration for the build action",
+  description = "Configuration for the build and open actions",
   default = "debug",
   allowed = {
     { "debug", "Debug" },

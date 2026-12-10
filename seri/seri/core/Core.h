@@ -12,7 +12,17 @@
 
 #endif
 
-#define SERI_MULTITHREADED 0
+#if defined _MSC_VER && !defined __clang__ && _MSC_VER < 1951
+#error "MSVC 14.51 or newer is required"
+#endif
+
+#if defined __GNUC__ && !defined __clang__ && __GNUC__ < 15
+#error "GCC 15 or newer is required"
+#endif
+
+#if defined __clang__ && __clang_major__ < 21
+#error "Clang 21 or newer is required"
+#endif
 
 #define SERI_USE_WINDOW_GLFW
 //#define SERI_USE_WINDOW_SDL3

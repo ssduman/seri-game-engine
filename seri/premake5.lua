@@ -45,7 +45,6 @@ project "Seri"
   }
 
   filter "system:windows"
-    systemversion "latest"
     linkoptions {
       "-IGNORE:4098",
     }

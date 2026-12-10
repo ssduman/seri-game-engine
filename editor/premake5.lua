@@ -34,7 +34,6 @@ project "Editor"
   }
 
   filter "system:windows"
-    systemversion "latest"
     files {
       "resources/**.rc",
     }

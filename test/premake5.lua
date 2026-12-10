@@ -14,9 +14,6 @@ project "Test"
 
   uses { "Seri" }
 
-  filter "system:windows"
-    systemversion "latest"
-
   filter { "configurations:Debug" }
     defines { "DEBUG" }
     runtime "Debug"

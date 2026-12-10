@@ -21,9 +21,6 @@ project "tracy"
     "TRACY_NO_BROADCAST",
   }
 
-  filter "system:windows"
-    systemversion "latest"
-
   filter "configurations:Debug"
     runtime "Debug"
     symbols "On"
