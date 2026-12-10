@@ -40,11 +40,6 @@ project "Editor"
     linkoptions {
       "-IGNORE:4098",
     }
-    disablewarnings {
-      "4244",
-      "4267",
-      "4312",
-    }
     links {
       "opengl32.lib",
       "glfw3dll",
@@ -52,6 +47,13 @@ project "Editor"
     postbuildcommands {
       'if exist "%{cfg.targetdir}/assets" rmdir /S /Q "%{cfg.targetdir}/assets"',
       'xcopy /Q /E /Y /I "' .. path.translate(_MAIN_SCRIPT_DIR .. "/editor/assets") .. '" "%{cfg.targetdir}/assets"',
+    }
+
+  filter { "system:windows", "toolset:msc*" }
+    disablewarnings {
+      "4244",
+      "4267",
+      "4312",
     }
 
   filter "system:linux"

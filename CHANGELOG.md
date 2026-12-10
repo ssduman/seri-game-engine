@@ -2,6 +2,7 @@ Unreleased
 * Added loading frame while opening a project
 * Added job system
 * Parallelized asset loading
+* Added optional Clang build for Windows and Linux
 
 v0.3.0 - 2026-10-05
 * Fixed normal calculation

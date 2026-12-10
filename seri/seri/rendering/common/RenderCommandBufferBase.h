@@ -17,6 +17,8 @@ namespace seri
 	public:
 		class RenderingManager;
 
+		virtual ~RenderCommandBufferBase() = default;
+
 		void Init();
 		void Begin();
 		void End();

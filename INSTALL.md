@@ -10,8 +10,10 @@
 
 * Visual Studio 2026 or Visual Studio Build Tools 2026:
     - Workload: `Desktop development with C++`
-    - Component: `MSVC Build Tools v14.51 for x64/x86`
     - Component: `Windows 11 SDK 10.0.26100`
+    - Component: `MSVC Build Tools v14.51 for x64/x86`
+    - Component: `C++ Clang compiler for Windows (22.1.3)`
+    - Component: `MSBuild support for LLVM (clang-cl) toolset`
 
 ### Linux
 
@@ -29,7 +31,7 @@
 
 ## Windows and Linux
 
-### 1. Get vcpkg
+### 1. vcpkg
 
 ```
 git clone https://github.com/microsoft/vcpkg
@@ -38,22 +40,24 @@ cd <path-to-vcpkg>
 * For Linux: `./bootstrap-vcpkg.sh`
 * For Windows: `bootstrap-vcpkg.bat`
 
-### 2. Clone Seri Game Engine
+### 2. Clone
 
 ```
 git clone https://github.com/ssduman/seri-game-engine
 cd seri-game-engine
 ```
 
-### 3. Install packages
+### 3. Install
 
 * For Linux: `VCPKG_ROOT=<path-to-vcpkg> ./seri.sh install`
 * For Windows: `set "VCPKG_ROOT=<path-to-vcpkg>" && seri.bat install`
 
-### 4. Generate Visual Studio solution or Makefiles
+### 4. Generate
 
 * For Linux: `./seri.sh generate`
 * For Windows: `seri.bat generate`
+    - MSVC on Windows and GCC on Linux is default
+    - `--clang` to use Clang instead on both platforms
 
 ### 5. Build
 

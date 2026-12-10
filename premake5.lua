@@ -1,6 +1,7 @@
 is_windows = os.target() == "windows"
 
 premake.tools.gcc.tools.ar = "gcc-ar"
+premake.tools.clang.tools.ar = "llvm-ar"
 
 platform_name = is_windows and "win" or "linux"
 outputdir = platform_name .. "-%{cfg.buildcfg:lower()}-x64"
@@ -45,9 +46,20 @@ workspace "Seri Game Engine"
   filter "system:windows"
     toolsversion "14.51.36231"
     systemversion "10.0.26100.0"
-  filter "system:linux"
-    toolset "gcc-15"
   filter {}
+
+  if _OPTIONS["clang"] then
+    filter "system:windows"
+      toolset "clang"
+    filter "system:linux"
+      toolset "clang-21"
+    filter {}
+    buildoptions { "-Wno-switch", "-Wno-unused-variable", "-Wno-unused-but-set-variable", "-Wno-unused-private-field" }
+  else
+    filter "system:linux"
+      toolset "gcc-15"
+    filter {}
+  end
 
   group "Core"
     include "seri"

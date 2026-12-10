@@ -51,6 +51,8 @@ project "Seri"
     buildoptions {
       "/bigobj",
     }
+
+  filter { "system:windows", "toolset:msc*" }
     disablewarnings {
       "4100",
       "4244",
