@@ -20,6 +20,8 @@ namespace seri::system
 		static void DrawPointLightGizmo(entt::entity entity);
 
 	private:
+		static glm::vec3 GetShadowCenter(const glm::vec3& lightDir, const glm::vec3& up, float orthoSize);
+
 		static glm::vec3 GetForward(const glm::mat4& worldMatrix);
 
 		static glm::vec3 GetPosition(const glm::mat4& worldMatrix);

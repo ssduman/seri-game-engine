@@ -2,6 +2,8 @@
 #include "LightSystem.h"
 
 #include "seri/draw/DebugDraw.h"
+#include "seri/graphic/Graphic.h"
+#include "seri/camera/EditorCamera.h"
 
 namespace seri::system
 {
@@ -49,9 +51,11 @@ namespace seri::system
 			const float nearPlane = 0.1f;
 			const float farPlane = 200.0f;
 			const float lightDist = 100.0f;
-			glm::vec3 lightPos = -lightDir * lightDist;
 
-			glm::mat4 lightView = glm::lookAt(lightPos, glm::vec3(0.0f), up);
+			glm::vec3 center = GetShadowCenter(lightDir, up, orthoSize);
+			glm::vec3 lightPos = center - lightDir * lightDist;
+
+			glm::mat4 lightView = glm::lookAt(lightPos, center, up);
 			glm::mat4 lightProj = glm::ortho(-orthoSize, orthoSize, -orthoSize, orthoSize, nearPlane, farPlane);
 			glm::mat4 lightViewProj = lightProj * lightView;
 
@@ -211,6 +215,31 @@ namespace seri::system
 		glm::vec3 position = GetPosition(transform->worldMatrix);
 
 		debug::DebugDraw::DrawWireSphere(position, light->range, glm::vec4{ light->color, 1.0f });
+	}
+
+	glm::vec3 LightSystem::GetShadowCenter(const glm::vec3& lightDir, const glm::vec3& up, float orthoSize)
+	{
+		std::shared_ptr<CameraBase> camera = Graphic::GetEditorCamera();
+		if (scene::SceneManager::GetState() != scene::SceneState::edit && Graphic::GetRuntimeCamera())
+		{
+			camera = Graphic::GetRuntimeCamera();
+		}
+
+		if (!camera)
+		{
+			return glm::vec3{ 0.0f };
+		}
+
+		glm::vec3 center = glm::vec3{ camera->GetPosition() } + camera->GetFront() * orthoSize * 0.5f;
+
+		glm::mat4 lightRotation = glm::lookAt(glm::vec3{ 0.0f }, lightDir, up);
+		glm::vec3 lightSpaceCenter = glm::vec3{ lightRotation * glm::vec4{ center, 1.0f } };
+
+		float texelSize = orthoSize * 2.0f / static_cast<float>(RenderingManager::GetShadowRT()->GetWidth());
+		lightSpaceCenter.x = glm::floor(lightSpaceCenter.x / texelSize) * texelSize;
+		lightSpaceCenter.y = glm::floor(lightSpaceCenter.y / texelSize) * texelSize;
+
+		return glm::vec3{ glm::inverse(lightRotation) * glm::vec4{ lightSpaceCenter, 1.0f } };
 	}
 
 	glm::mat3 LightSystem::GetBasis(const glm::mat4& worldMatrix)
