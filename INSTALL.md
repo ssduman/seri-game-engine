@@ -1,8 +1,6 @@
 # Install
 
-* Packages declared in `vcpkg.json` are built into `vcpkg_installed/` folder inside this repository with `vcpkg`
-* Packages distributed with this project: `glad`, `tracy`
-* Binaries distributed with this project: `Premake`
+* How to set up, build, run, version and package Seri Game Engine on Windows and Linux
 
 ## Requirements
 
@@ -23,15 +21,7 @@
 
 * Clang 21 or newer
 
-## Actions
-
-* Utility actions
-* For Linux: `./seri.sh help`
-* For Windows: `seri.bat help`
-
-## Windows and Linux
-
-### 1. vcpkg
+### vcpkg
 
 ```
 git clone https://github.com/microsoft/vcpkg
@@ -40,26 +30,21 @@ cd <path-to-vcpkg>
 * For Linux: `./bootstrap-vcpkg.sh`
 * For Windows: `bootstrap-vcpkg.bat`
 
-### 2. Clone
+## Build and Run
 
-```
-git clone https://github.com/ssduman/seri-game-engine
-cd seri-game-engine
-```
-
-### 3. Install
+### 1. Install
 
 * For Linux: `VCPKG_ROOT=<path-to-vcpkg> ./seri.sh install`
 * For Windows: `set "VCPKG_ROOT=<path-to-vcpkg>" && seri.bat install`
 
-### 4. Generate
+### 2. Generate
 
 * For Linux: `./seri.sh generate`
 * For Windows: `seri.bat generate`
     - MSVC on Windows and GCC on Linux is default
     - `--clang` to use Clang instead on both platforms
 
-### 5. Build
+### 3. Build
 
 * Open `Seri Game Engine.slnx` or
 * For Linux: `./seri.sh build`
@@ -68,18 +53,34 @@ cd seri-game-engine
     - `--config=[debug|release]`
     - `--rebuild` to rebuild
 
-### 6. Open
+### 4. Open
 
 * For Linux: `./seri.sh open`
 * For Windows: `seri.bat open`
     - Debug is default
     - `--config=[debug|release]`
 
-### 7. Project
+## Version
 
-* Select a `sproject` inside `projects/` or create a new project
+* Update `kVersion` in `seri/seri/core/Literals.h`
+* Update `version` in `vcpkg.json`
+* Rename `Unreleased` in `CHANGELOG.md` to `vX.Y.Z - YYYY-MM-DD`, it must match `kVersion`
+* Tag the release commit as `vX.Y.Z`
+
+## Package
+
+* For Linux: `./seri.sh package`
+* For Windows: `seri.bat package`
+
+## Help
+
+* For Linux: `./seri.sh help`
+* For Windows: `seri.bat help`
 
 ## Dependencies ##
+
+* Binaries distributed with this project: `Premake`
+* Packages distributed with this project: `glad`, `tracy`
 
 * [GLFW](https://github.com/glfw/glfw)
 * [glad](https://github.com/Dav1dde/glad)

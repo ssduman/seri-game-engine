@@ -8,6 +8,8 @@ outputdir = platform_name .. "-%{cfg.buildcfg:lower()}-x64"
 
 engine_version = (io.readfile(_MAIN_SCRIPT_DIR .. "/seri/seri/core/Literals.h") or ""):match('kVersion%s*=%s*"([^"]+)"')
 
+msvc_version = "14.51.36231"
+
 vcpkg_triplet = is_windows and "x64-windows" or "x64-linux-dynamic"
 vcpkg_root = _MAIN_SCRIPT_DIR .. "/vcpkg_installed/" .. vcpkg_triplet
 vcpkg_bin = is_windows and "bin" or "lib"
@@ -44,7 +46,7 @@ workspace "Seri Game Engine"
   multiprocessorcompile "On"
 
   filter "system:windows"
-    toolsversion "14.51.36231"
+    toolsversion (msvc_version)
     systemversion "10.0.26100.0"
   filter {}
 

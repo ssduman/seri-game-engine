@@ -29,15 +29,18 @@ newaction {
     end
     print("=== version is " .. engine_version)
 
+    local stageDir = path.join(packageDir, "seri-game-engine-" .. platform_name .. "-x64-v" .. engine_version)
+    local archiveFile = stageDir .. (isWindows and ".zip" or ".tar.gz")
+    if os.isfile(archiveFile) then
+      error(archiveFile .. " already exists, delete it or update the version", 0)
+    end
+
     Build.run("release", true)
 
     print("=== checking release build...")
     if not os.isfile(path.join(releaseDir, executable)) then
       error(path.join(releaseDir, executable) .. " not found", 0)
     end
-
-    local stageDir = path.join(packageDir, "seri-game-engine-" .. platform_name .. "-x64-v" .. engine_version)
-    local archiveFile = stageDir .. (isWindows and ".zip" or ".tar.gz")
 
     local crtDir
     if isWindows then
@@ -50,10 +53,12 @@ newaction {
       if not vsDir or vsDir == "" then
         error("visual studio with c++ tools not found", 0)
       end
-      local redistVersion = (io.readfile(path.join(vsDir, "VC/Auxiliary/Build/Microsoft.VCRedistVersion.default.txt")) or ""):match("^%s*(.-)%s*$")
-      crtDir = os.matchdirs(path.join(vsDir, "VC/Redist/MSVC", redistVersion, "x64/Microsoft.VC*.CRT"))[1]
+      local msvcMinor = msvc_version:match("^(%d+%.%d+)")
+      local crtDirs = os.matchdirs(path.join(vsDir, "VC/Redist/MSVC", msvcMinor .. ".*", "x64/Microsoft.VC*.CRT"))
+      table.sort(crtDirs)
+      crtDir = crtDirs[#crtDirs]
       if not crtDir then
-        error("runtime folder not found for redist version " .. redistVersion, 0)
+        error("runtime folder not found for msvc " .. msvcMinor .. ", install the MSVC " .. msvcMinor .. " build tools", 0)
       end
       print("=== runtimes found at " .. crtDir)
     end
@@ -62,10 +67,6 @@ newaction {
     removeDir(stageDir)
     if os.isdir(stageDir) then
       error("could not clean " .. stageDir .. ", is a file in it open?", 0)
-    end
-    os.remove(archiveFile)
-    if os.isfile(archiveFile) then
-      error("could not replace " .. archiveFile .. ", is it open?", 0)
     end
 
     print("=== copying release files...")
