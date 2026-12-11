@@ -45,19 +45,16 @@ cd <path-to-vcpkg>
 
 ### 3. Build
 
-* Open `Seri Game Engine.slnx` or
 * For Linux: `./seri.sh build`
 * For Windows: `seri.bat build`
-    - Debug is default
-    - `--config=[debug|release]`
+    - `--config=[debug|release]`, debug is default
     - `--rebuild` to rebuild
 
 ### 4. Open
 
 * For Linux: `./seri.sh open`
 * For Windows: `seri.bat open`
-    - Debug is default
-    - `--config=[debug|release]`
+    - `--config=[debug|release]`, debug is default
     - `<name>` opens the project in `projects/<name>`
 
 ## Version
