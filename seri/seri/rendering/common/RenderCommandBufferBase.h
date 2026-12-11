@@ -35,6 +35,8 @@ namespace seri
 	protected:
 		void DrawShadowItems(const RenderPass& pass, const glm::mat4& lightViewProj);
 
+		bool IsCulled(const RenderItem& item, const Frustum& frustum);
+
 		static const char* GetPassName(PassType type);
 
 		void InitPost();

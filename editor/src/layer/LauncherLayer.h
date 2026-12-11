@@ -44,6 +44,11 @@ namespace seri::editor
 			return launcherGUI->GetProjectPath();
 		}
 
+		void OpenProject(const std::filesystem::path& path)
+		{
+			launcherGUI->OpenProject(path);
+		}
+
 	private:
 		std::shared_ptr<LauncherGUI> launcherGUI;
 

@@ -300,6 +300,11 @@ namespace seri::editor
 		std::filesystem::path path = ToPath(outPath);
 		NFD_FreePathU8(outPath);
 
+		OpenProject(path);
+	}
+
+	void LauncherGUI::OpenProject(const std::filesystem::path& path)
+	{
 		if (path.extension() != fmt::format(".{}", seri::project::ProjectManager::kProjectExtension) || !std::filesystem::is_regular_file(path))
 		{
 			_error = "selected file is not a .sproject file";

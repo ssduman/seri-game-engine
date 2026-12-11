@@ -1,6 +1,7 @@
 #pragma once
 
 #include "seri/util/Util.h"
+#include "seri/math/Bounds.h"
 #include "seri/shader/ShaderBase.h"
 #include "seri/graphic/Material.h"
 #include "seri/rendering/render/RenderingUtil.h"
@@ -285,6 +286,9 @@ namespace seri
 		int sortOrder{ 0 };
 
 		entt::entity entity{ entt::null };
+
+		bool hasBounds{ false };
+		AABB bounds{};
 	};
 
 	struct RenderPass

@@ -1,9 +1,9 @@
 newaction {
   trigger = "open",
-  description = "Open the Editor, --config=debug (default) or --config=release",
+  description = "Open the Editor, optionally a project under projects/ by name (open sandbox), --config=debug (default) or --config=release",
   execute = function()
-    if #_ARGS > 0 then
-      error("unexpected argument '" .. _ARGS[1] .. "', options start with two dashes, for example --config=release", 0)
+    if #_ARGS > 1 then
+      error("unexpected argument '" .. _ARGS[2] .. "', options start with two dashes, for example --config=release", 0)
     end
 
     local isWindows = os.host() == "windows"
@@ -15,13 +15,24 @@ newaction {
       error(executable .. " not found, run build --config=" .. config .. " first", 0)
     end
 
-    print("=== opening " .. executable)
+    local projectArg = ""
+    if _ARGS[1] then
+      local projectDir = path.join(_MAIN_SCRIPT_DIR, "projects", _ARGS[1])
+      local projectFile = os.matchfiles(path.join(projectDir, "*.sproject"))[1]
+      if not projectFile then
+        error("no .sproject found in " .. projectDir, 0)
+      end
+      projectArg = string.format(' -project "%s"',isWindows and path.translate(projectFile) or projectFile)
+      print("=== opening " .. executable .. " with " .. projectFile)
+    else
+      print("=== opening " .. executable)
+    end
 
     local command
     if isWindows then
-      command = string.format('start "" /D "%s" "%s"', path.translate(editorDir), path.translate(executable))
+      command = string.format('start "" /D "%s" "%s"%s', path.translate(editorDir), path.translate(executable), projectArg)
     else
-      command = string.format('cd "%s" && exec ./Editor', editorDir)
+      command = string.format('cd "%s" && exec ./Editor%s', editorDir, projectArg)
     end
 
     if not os.execute(command) then

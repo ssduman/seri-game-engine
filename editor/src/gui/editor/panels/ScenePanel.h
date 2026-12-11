@@ -45,6 +45,7 @@ namespace seri::editor
 		GizmoSpace _gizmoSpace{ GizmoSpace::local };
 		GizmoOperation _gizmoOperation{ GizmoOperation::translate };
 		ShadingMode _shadingMode{ ShadingMode::shaded };
+		bool _showStats{ false };
 
 		static constexpr int kShadingModeCount = 3;
 

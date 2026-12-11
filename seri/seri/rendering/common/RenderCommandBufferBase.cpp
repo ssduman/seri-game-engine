@@ -365,10 +365,18 @@ namespace seri
 				}
 			}
 
+			bool cull = pass.desc.type == PassType::opaque || pass.desc.type == PassType::transparent;
+			Frustum frustum = Frustum::FromMatrix(projection * view);
+
 			std::vector<const RenderItem*> items;
 			items.reserve(pass.items.size());
 			for (const RenderItem& item : pass.items)
 			{
+				if (cull && IsCulled(item, frustum))
+				{
+					continue;
+				}
+
 				items.push_back(&item);
 			}
 
@@ -575,9 +583,15 @@ namespace seri
 		rt->ClearDepthAttachment(1.0f);
 
 		glm::mat4 viewProjection = cam->GetProjection() * cam->GetView();
+		Frustum frustum = Frustum::FromMatrix(viewProjection);
 
 		for (const RenderItem& item : pass.items)
 		{
+			if (IsCulled(item, frustum))
+			{
+				continue;
+			}
+
 			const std::shared_ptr<Material>& material = item.bones.empty() ? _pickingMaterial : _pickingSkinnedMaterial;
 
 			material->SetMat4(literals::kUniformModel, item.model);
@@ -656,8 +670,15 @@ namespace seri
 	{
 		SERI_PROFILER_ZONE_SCOPED;
 
+		Frustum frustum = Frustum::FromMatrix(lightViewProj);
+
 		for (const RenderItem& item : pass.items)
 		{
+			if (IsCulled(item, frustum))
+			{
+				continue;
+			}
+
 			SetState(item.state);
 			item.material->SetMat4(literals::kUniformModel, item.model);
 			item.material->SetMat4(literals::kUniformLightViewProjection, lightViewProj);
@@ -674,6 +695,17 @@ namespace seri
 
 			Draw(item.draw, item.vao);
 		}
+	}
+
+	bool RenderCommandBufferBase::IsCulled(const RenderItem& item, const Frustum& frustum)
+	{
+		if (!item.hasBounds || frustum.Intersects(item.bounds))
+		{
+			return false;
+		}
+
+		_stats.culled += 1;
+		return true;
 	}
 
 	const char* RenderCommandBufferBase::GetPassName(PassType type)

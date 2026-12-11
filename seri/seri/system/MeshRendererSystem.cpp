@@ -83,6 +83,13 @@ namespace seri::system
 					shadowCmd.material = GetShadowMaterial(material);
 					shadowCmd.model = transform.worldMatrix * meshPart->transformation;
 					shadowCmd.vao = meshPart->GetVao();
+
+					if (meshPart->hasBounds)
+					{
+						shadowCmd.hasBounds = true;
+						shadowCmd.bounds = meshPart->bounds.Transform(shadowCmd.model);
+					}
+
 					seri::RenderingManager::Submit(shadowCmd);
 				}
 			}

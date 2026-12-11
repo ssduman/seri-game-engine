@@ -1,6 +1,7 @@
 #include "Editorpch.h"
 
 #include "gui/editor/panels/GamePanel.h"
+#include "gui/editor/panels/StatsOverlay.h"
 
 namespace seri::editor
 {
@@ -141,7 +142,7 @@ namespace seri::editor
 
 		if (_showStats)
 		{
-			ShowStats(viewMin, viewMax);
+			StatsOverlay::Draw(seri::RenderingManager::GetGameRT(), viewMin, viewMax, false);
 		}
 	}
 
@@ -158,48 +159,6 @@ namespace seri::editor
 		);
 
 		ImGui::GetWindowDrawList()->AddText(textPos, ImGui::GetColorU32(ImGuiCol_TextDisabled), text);
-	}
-
-	void GamePanel::ShowStats(const ImVec2& viewMin, const ImVec2& viewMax)
-	{
-		auto gameRT = seri::RenderingManager::GetGameRT();
-		seri::RenderingStats stats = seri::RenderingManager::GetRenderingStats();
-
-		std::string lines[] = {
-			fmt::format("resolution: {}x{}", gameRT->GetWidth(), gameRT->GetHeight()),
-			fmt::format("fps: {}", seri::TimeWrapper::GetFPS()),
-			fmt::format("draw calls: {}", stats.drawCalls),
-			fmt::format("triangles: {}", stats.triangles),
-		};
-
-		float padding = 8.0f;
-		float margin = 10.0f;
-		float lineHeight = ImGui::GetTextLineHeightWithSpacing();
-
-		float textWidth = 0.0f;
-		for (const std::string& line : lines)
-		{
-			textWidth = ImMax(textWidth, ImGui::CalcTextSize(line.c_str()).x);
-		}
-
-		ImVec2 boxMin = ImVec2(viewMax.x - textWidth - padding * 2.0f - margin, viewMin.y + margin);
-		ImVec2 boxMax = ImVec2(
-			boxMin.x + textWidth + padding * 2.0f,
-			boxMin.y + lineHeight * IM_ARRAYSIZE(lines) + padding * 2.0f
-		);
-
-		ImDrawList* drawList = ImGui::GetWindowDrawList();
-		drawList->AddRectFilled(boxMin, boxMax, IM_COL32(0, 0, 0, 180), 4.0f);
-
-		ImU32 color = ImGui::GetColorU32(ImGuiCol_Text);
-		for (int i = 0; i < IM_ARRAYSIZE(lines); i++)
-		{
-			drawList->AddText(
-				ImVec2(boxMin.x + padding, boxMin.y + padding + lineHeight * i),
-				color,
-				lines[i].c_str()
-			);
-		}
 	}
 
 	void GamePanel::ComputeSizes(const ImVec2& viewSize, ImVec2& renderSize, ImVec2& imageSize)

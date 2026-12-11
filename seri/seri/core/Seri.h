@@ -7,6 +7,7 @@
 #include "seri/core/Entity.h"
 #include "seri/core/IRunner.h"
 #include "seri/core/Application.h"
+#include "seri/core/Arguments.h"
 #include "seri/core/TimeWrapper.h"
 
 #include "seri/job/JobSystem.h"

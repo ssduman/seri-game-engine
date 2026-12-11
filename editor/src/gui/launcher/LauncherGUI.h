@@ -21,6 +21,8 @@ namespace seri::editor
 
 		const std::filesystem::path& GetProjectPath() const;
 
+		void OpenProject(const std::filesystem::path& path);
+
 	private:
 		void Draw();
 

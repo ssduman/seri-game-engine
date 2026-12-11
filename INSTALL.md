@@ -41,8 +41,7 @@ cd <path-to-vcpkg>
 
 * For Linux: `./seri.sh generate`
 * For Windows: `seri.bat generate`
-    - MSVC on Windows and GCC on Linux is default
-    - `--clang` to use Clang instead on both platforms
+    - `--no-clang` to use MSVC on Windows and GCC on Linux instead
 
 ### 3. Build
 
@@ -59,6 +58,7 @@ cd <path-to-vcpkg>
 * For Windows: `seri.bat open`
     - Debug is default
     - `--config=[debug|release]`
+    - `<name>` opens the project in `projects/<name>`
 
 ## Version
 

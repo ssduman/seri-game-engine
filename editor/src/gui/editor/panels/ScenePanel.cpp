@@ -1,6 +1,7 @@
 #include "Editorpch.h"
 
 #include "gui/editor/panels/ScenePanel.h"
+#include "gui/editor/panels/StatsOverlay.h"
 
 namespace seri::editor
 {
@@ -84,6 +85,11 @@ namespace seri::editor
 		PickEntity(ctx, imageMin, imageMax, gizmoHovered);
 
 		ControlMove(imageMin, imageMax);
+
+		if (_showStats)
+		{
+			StatsOverlay::Draw(seri::RenderingManager::GetEditorRT(), imageMin, imageMax, true);
+		}
 	}
 
 	void ScenePanel::ShowOptions(GUIContext& ctx)
@@ -116,6 +122,10 @@ namespace seri::editor
 		ImGui::SameLine();
 
 		ImGui::Checkbox("Gizmos", &ctx.showGizmos);
+
+		ImGui::SameLine();
+
+		ImGui::Checkbox("Stats", &_showStats);
 	}
 
 	void ScenePanel::ControlMove(const ImVec2& imageMin, const ImVec2& imageMax)

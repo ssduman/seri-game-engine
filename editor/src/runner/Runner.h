@@ -25,6 +25,8 @@ namespace seri::editor
 			loggerConfig.level = seri::LogLevel::info;
 			seri::Logger::Init(loggerConfig);
 
+			seri::Arguments::Init(argc, argv);
+
 			std::filesystem::path playerProjectPath = FindPlayerProject();
 			if (!playerProjectPath.empty())
 			{
@@ -43,7 +45,7 @@ namespace seri::editor
 				}
 			);
 
-			std::filesystem::path projectPath;
+			std::filesystem::path projectPath = seri::Arguments::Get(kProjectArgument);
 
 			RunLauncher(projectPath);
 			RunEditor(projectPath);
@@ -99,6 +101,11 @@ namespace seri::editor
 
 			seri::LayerManager launcherLayerManager{};
 			launcherLayerManager.AddLayer(launcherLayer);
+
+			if (!projectPath.empty())
+			{
+				launcherLayer->OpenProject(projectPath);
+			}
 
 			LIB_LOGGER(info, editor) << "seri game engine - launcher loop starting";
 
@@ -180,6 +187,7 @@ namespace seri::editor
 		}
 
 		inline static const char* kWindowTitle = "Seri Game Engine";
+		inline static constexpr std::string_view kProjectArgument = "project";
 		inline static constexpr bool kIsFullscreen = false;
 		inline static constexpr bool kIsRendererDebugContext = SERI_OPENGL_DEBUG_CONTEXT;
 		inline static constexpr int kLauncherWidth = 720;

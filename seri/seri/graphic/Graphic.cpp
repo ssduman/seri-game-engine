@@ -70,6 +70,12 @@ namespace seri
 		cmd.sortOrder = sortOrder;
 		cmd.entity = entity;
 
+		if (mesh->hasBounds && mesh->bonesForVertices.empty())
+		{
+			cmd.hasBounds = true;
+			cmd.bounds = mesh->bounds.Transform(cmd.model);
+		}
+
 		if (passType == PassType::ui)
 		{
 			cmd.state.depthTestEnabled = false;

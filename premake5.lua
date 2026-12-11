@@ -50,7 +50,7 @@ workspace "Seri Game Engine"
     systemversion "10.0.26100.0"
   filter {}
 
-  if _OPTIONS["clang"] then
+  if not _OPTIONS["no-clang"] then
     filter "system:windows"
       toolset "clang"
     filter "system:linux"

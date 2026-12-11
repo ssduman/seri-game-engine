@@ -155,6 +155,9 @@ namespace seri
 		int materialIndex{ 0 };
 		std::string materialName{ "" };
 
+		bool hasBounds{ false };
+		AABB bounds{};
+
 		void AddIndices(std::vector<unsigned int> ind)
 		{
 			indices.insert(indices.end(), ind.begin(), ind.end());
@@ -265,6 +268,8 @@ namespace seri
 				return;
 			}
 
+			CalculateBounds();
+
 			_vao = VertexArrayBase::Create();
 
 			Bind();
@@ -357,6 +362,8 @@ namespace seri
 				return;
 			}
 
+			CalculateBounds();
+
 			if (_ebo)
 			{
 				_ebo->SetData(indices);
@@ -385,6 +392,23 @@ namespace seri
 			if (_vbo_skin)
 			{
 				_vbo_skin->SetData(&bonesForVertices[0], bonesForVertices.size() * sizeof(VertexBoneData));
+			}
+		}
+
+		void CalculateBounds()
+		{
+			hasBounds = !vertices.empty();
+			if (!hasBounds)
+			{
+				return;
+			}
+
+			bounds.min = vertices[0];
+			bounds.max = vertices[0];
+			for (const glm::vec3& vertex : vertices)
+			{
+				bounds.min = glm::min(bounds.min, vertex);
+				bounds.max = glm::max(bounds.max, vertex);
 			}
 		}
 

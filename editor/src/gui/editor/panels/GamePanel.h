@@ -28,8 +28,6 @@ namespace seri::editor
 
 		void ShowNoCamera(const ImVec2& viewMin, const ImVec2& viewMax);
 
-		void ShowStats(const ImVec2& viewMin, const ImVec2& viewMax);
-
 		void ComputeSizes(const ImVec2& viewSize, ImVec2& renderSize, ImVec2& imageSize);
 
 		ImVec2 FitToView(float ratio, const ImVec2& viewSize);
