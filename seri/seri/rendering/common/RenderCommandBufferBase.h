@@ -37,8 +37,6 @@ namespace seri
 
 		bool IsCulled(const RenderItem& item, const Frustum& frustum);
 
-		static const char* GetPassName(PassType type);
-
 		void InitPost();
 		void RenderPost(const RenderPass& pass);
 
@@ -47,6 +45,10 @@ namespace seri
 
 		void InitOutline();
 		void RenderOutline(const RenderPass& pass);
+
+		static float GetViewDepth(const RenderItem& item, const glm::mat4& view);
+
+		static const char* GetPassName(PassType type);
 
 		std::vector<RenderCommand> _commands{};
 

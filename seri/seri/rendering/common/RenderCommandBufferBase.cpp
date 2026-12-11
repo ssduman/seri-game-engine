@@ -388,6 +388,14 @@ namespace seri
 						return a->sortOrder < b->sortOrder;
 					});
 			}
+			else if (pass.desc.type == PassType::transparent)
+			{
+				std::stable_sort(items.begin(), items.end(),
+					[&view](const RenderItem* a, const RenderItem* b)
+					{
+						return GetViewDepth(*a, view) < GetViewDepth(*b, view);
+					});
+			}
 
 			for (const RenderItem* item : items)
 			{
@@ -706,6 +714,12 @@ namespace seri
 
 		_stats.culled += 1;
 		return true;
+	}
+
+	float RenderCommandBufferBase::GetViewDepth(const RenderItem& item, const glm::mat4& view)
+	{
+		glm::vec3 center = item.hasBounds ? (item.bounds.min + item.bounds.max) * 0.5f : glm::vec3{ item.model[3] };
+		return (view * glm::vec4{ center, 1.0f }).z;
 	}
 
 	const char* RenderCommandBufferBase::GetPassName(PassType type)
