@@ -113,13 +113,16 @@ void main()
         color += PBR_Point_Light(sent_pos.xyz, u_point_lights[i], N, V, albedo, roughness, metallic);
     }
 
-    vec3 ambient = vec3(0.03) * u_ambient.x * albedo * ao;
+    vec3 ambient = vec3(0.03) * u_ambient.rgb * albedo * ao;
     color += ambient;
+
+    color *= u_exposure.x;
 
     // color = Reinhard(color);
     color = ACESFilm(color);
 
     color = LinearToSRGB(color);
+    color = ApplyFog(color, length(u_camera_pos.xyz - sent_pos.xyz));
 
     final_color = vec4(color, 1.0);
 }

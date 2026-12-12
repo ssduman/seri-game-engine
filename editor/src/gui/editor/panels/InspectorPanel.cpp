@@ -108,7 +108,45 @@ namespace seri::editor
 					break;
 			}
 
-			changed |= DrawFloat("Ambient", sceneComponent.ambientIntensity, 0.01f, 0.0f, 10.0f);
+			changed |= DrawFloat("Exposure", sceneComponent.exposure, 0.01f, 0.0f, 10.0f);
+
+			if (changed)
+			{
+				scene->SetAsDirty();
+			}
+		}
+
+		{
+			ScopedChild scopedChild("##SceneAmbient", ImVec2(0, 0), childFlags);
+
+			ImGui::TextUnformatted("Ambient");
+			ImGui::Separator();
+
+			bool changed = false;
+
+			changed |= DrawColorVec3("Color", sceneComponent.ambientColor, 0.01f);
+			changed |= DrawFloat("Intensity", sceneComponent.ambientIntensity, 0.01f, 0.0f, 10.0f);
+
+			if (changed)
+			{
+				scene->SetAsDirty();
+			}
+		}
+
+		{
+			ScopedChild scopedChild("##SceneFog", ImVec2(0, 0), childFlags);
+
+			ImGui::TextUnformatted("Fog");
+			ImGui::Separator();
+
+			bool changed = false;
+
+			changed |= DrawBool("Enabled", sceneComponent.fogEnabled);
+			if (sceneComponent.fogEnabled)
+			{
+				changed |= DrawColorVec3("Color", sceneComponent.fogColor, 0.01f);
+				changed |= DrawFloat("Density", sceneComponent.fogDensity, 0.001f, 0.0f, 1.0f);
+			}
 
 			if (changed)
 			{

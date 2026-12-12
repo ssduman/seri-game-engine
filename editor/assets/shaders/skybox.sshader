@@ -1,6 +1,6 @@
 #beg_vs
 
-#version 330 core
+#version 460 core
 
 layout(location = 0) in vec3 in_coord;
 
@@ -21,7 +21,9 @@ void main()
 
 #beg_fs
 
-#version 330 core
+#version 460 core
+
+#include "common.glsl"
 
 in vec3 sent_tex_coord;
 
@@ -31,7 +33,8 @@ out vec4 final_color;
 
 void main()
 {
-    final_color = texture(u_skybox, sent_tex_coord);
+    vec4 color = texture(u_skybox, sent_tex_coord);
+    final_color = vec4(ApplySkyFog(color.rgb, sent_tex_coord), color.a);
 }
 
 #end_fs

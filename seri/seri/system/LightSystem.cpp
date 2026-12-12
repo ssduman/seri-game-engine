@@ -145,7 +145,7 @@ namespace seri::system
 			pointLightUBO.params = glm::vec4(light.constant, light.linear, light.quadratic, 0.0f);
 		}
 
-		SetAmbient(outUBO);
+		SetEnvironment(outUBO);
 
 		RenderingManager::GetLightUBO()->SetData(&outUBO, sizeof(UniformBufferLight));
 		RenderingManager::GetShadowUBO()->SetData(&shadowUBO, sizeof(UniformBufferShadow));
@@ -220,7 +220,7 @@ namespace seri::system
 		debug::DebugDraw::DrawWireSphere(position, light->range, glm::vec4{ light->color, 1.0f });
 	}
 
-	void LightSystem::SetAmbient(UniformBufferLight& outUBO)
+	void LightSystem::SetEnvironment(UniformBufferLight& outUBO)
 	{
 		auto scene = scene::SceneManager::GetActiveScene();
 		if (!scene)
@@ -228,7 +228,15 @@ namespace seri::system
 			return;
 		}
 
-		outUBO.ambient.x = scene->GetSceneComponent().ambientIntensity;
+		const component::SceneComponent& sceneComponent = scene->GetSceneComponent();
+		outUBO.ambient = glm::vec4{ sceneComponent.ambientColor * sceneComponent.ambientIntensity, 0.0f };
+
+		if (sceneComponent.fogEnabled)
+		{
+			outUBO.fog = glm::vec4{ sceneComponent.fogColor, sceneComponent.fogDensity };
+		}
+
+		outUBO.exposure.x = sceneComponent.exposure;
 	}
 
 	glm::vec3 LightSystem::GetShadowCenter(const glm::vec3& lightDir, const glm::vec3& up, float orthoSize)

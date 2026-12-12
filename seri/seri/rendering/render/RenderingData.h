@@ -48,6 +48,8 @@ namespace seri
 		glm::ivec4 pointLightCount{ 0 };
 
 		glm::vec4 ambient{ 1.0f };
+		glm::vec4 fog{ 0.0f };
+		glm::vec4 exposure{ 1.0f };
 	};
 
 	struct UniformBufferMaterial

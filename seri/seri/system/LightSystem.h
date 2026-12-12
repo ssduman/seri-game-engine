@@ -20,7 +20,7 @@ namespace seri::system
 		static void DrawPointLightGizmo(entt::entity entity);
 
 	private:
-		static void SetAmbient(UniformBufferLight& outUBO);
+		static void SetEnvironment(UniformBufferLight& outUBO);
 
 		static glm::vec3 GetShadowCenter(const glm::vec3& lightDir, const glm::vec3& up, float orthoSize);
 

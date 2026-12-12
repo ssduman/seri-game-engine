@@ -62,6 +62,20 @@ namespace seri::component
 			{
 				component.ambientIntensity = YAMLUtil::GetType<float>(environmentNode["AmbientIntensity"]);
 			}
+			if (environmentNode["AmbientColor"])
+			{
+				component.ambientColor = YAMLUtil::Vec3FromYAML(environmentNode["AmbientColor"]);
+			}
+			if (environmentNode["FogEnabled"])
+			{
+				component.fogEnabled = YAMLUtil::GetType<bool>(environmentNode["FogEnabled"]);
+				component.fogColor = YAMLUtil::Vec3FromYAML(environmentNode["FogColor"]);
+				component.fogDensity = YAMLUtil::GetType<float>(environmentNode["FogDensity"]);
+			}
+			if (environmentNode["Exposure"])
+			{
+				component.exposure = YAMLUtil::GetType<float>(environmentNode["Exposure"]);
+			}
 		}
 
 		if (node["PostProcess"])
@@ -87,6 +101,11 @@ namespace seri::component
 		environmentNode["BackgroundColor"] = YAMLUtil::Vec3ToYAML(component.backgroundColor);
 		environmentNode["SkyboxAssetID"] = component.skyboxAssetId;
 		environmentNode["AmbientIntensity"] = component.ambientIntensity;
+		environmentNode["AmbientColor"] = YAMLUtil::Vec3ToYAML(component.ambientColor);
+		environmentNode["FogEnabled"] = component.fogEnabled;
+		environmentNode["FogColor"] = YAMLUtil::Vec3ToYAML(component.fogColor);
+		environmentNode["FogDensity"] = component.fogDensity;
+		environmentNode["Exposure"] = component.exposure;
 
 		YAML::Node postNode;
 		postNode["FxaaEnabled"] = component.postProcess.fxaaEnabled;

@@ -50,6 +50,8 @@ layout(std140, binding = 1) uniform LightBuffer
     ivec4 u_point_light_count;
 
     vec4 u_ambient;
+    vec4 u_fog; // rgb = color, w = density
+    vec4 u_exposure;
 };
 
 layout(std140, binding = 3) uniform ShadowBuffer
@@ -70,6 +72,27 @@ float Saturate(float x)
 vec3 SRGBToLinear(vec3 c)
 {
     return pow(c, vec3(2.2));
+}
+
+vec3 ApplyFog(vec3 color, float distance)
+{
+    if (u_fog.w <= 0.0)
+    {
+        return color;
+    }
+
+    float d = distance * u_fog.w;
+    return mix(u_fog.rgb, color, exp(-d * d));
+}
+
+vec3 ApplySkyFog(vec3 color, vec3 dir)
+{
+    if (u_fog.w <= 0.0)
+    {
+        return color;
+    }
+
+    return mix(u_fog.rgb, color, smoothstep(0.0, 0.25, normalize(dir).y));
 }
 
 vec3 LinearToSRGB(vec3 c)
