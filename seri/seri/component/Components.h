@@ -64,6 +64,7 @@ namespace seri::component
 		seri::util::BackgroundMode backgroundMode{ seri::util::BackgroundMode::color };
 		glm::vec3 backgroundColor{ 0.2f, 0.2f, 0.2f };
 		uint64_t skyboxAssetId{ 0 };
+		float ambientIntensity{ 1.0f };
 
 		seri::PostProcessSettings postProcess{};
 

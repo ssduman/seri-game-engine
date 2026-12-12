@@ -113,7 +113,7 @@ void main()
         color += PBR_Point_Light(sent_pos.xyz, u_point_lights[i], N, V, albedo, roughness, metallic);
     }
 
-    vec3 ambient = vec3(0.03) * albedo * ao;
+    vec3 ambient = vec3(0.03) * u_ambient.x * albedo * ao;
     color += ambient;
 
     // color = Reinhard(color);

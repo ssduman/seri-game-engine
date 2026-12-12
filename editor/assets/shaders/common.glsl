@@ -48,6 +48,8 @@ layout(std140, binding = 1) uniform LightBuffer
 
     PointLight u_point_lights[MAX_POINT_LIGHTS];
     ivec4 u_point_light_count;
+
+    vec4 u_ambient;
 };
 
 layout(std140, binding = 3) uniform ShadowBuffer

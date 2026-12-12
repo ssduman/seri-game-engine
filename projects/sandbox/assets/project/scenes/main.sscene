@@ -9,6 +9,7 @@ SceneComponent:
     BackgroundMode: 0
     BackgroundColor: [0.2, 0.2, 0.2]
     SkyboxAssetID: 17488517795270221424
+    AmbientIntensity: 1
   PostProcess:
     FxaaEnabled: true
     ColorAdjustEnabled: false
@@ -69,9 +70,14 @@ Entities:
           - 5409632833911735546
         CastShadow: true
       AnimatorComponent:
+        Mode: 0
         Playing: true
         Loop: true
         Speed: 1
+        FadeDuration: 0.25
+        ClipAssetID: 0
+        ClipIndex: 0
+        ASMAssetID: 0
   - Entity:
       IDComponent:
         ID: 9014697105732902977

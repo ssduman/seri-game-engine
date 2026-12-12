@@ -46,6 +46,8 @@ namespace seri
 
 		UniformBufferPointLight pointLights[literals::kMaxPointLightCount];
 		glm::ivec4 pointLightCount{ 0 };
+
+		glm::vec4 ambient{ 1.0f };
 	};
 
 	struct UniformBufferMaterial

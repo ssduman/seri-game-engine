@@ -4,6 +4,7 @@
 #include "seri/draw/DebugDraw.h"
 #include "seri/graphic/Graphic.h"
 #include "seri/camera/EditorCamera.h"
+#include "seri/scene/Scene.h"
 
 namespace seri::system
 {
@@ -144,6 +145,8 @@ namespace seri::system
 			pointLightUBO.params = glm::vec4(light.constant, light.linear, light.quadratic, 0.0f);
 		}
 
+		SetAmbient(outUBO);
+
 		RenderingManager::GetLightUBO()->SetData(&outUBO, sizeof(UniformBufferLight));
 		RenderingManager::GetShadowUBO()->SetData(&shadowUBO, sizeof(UniformBufferShadow));
 	}
@@ -215,6 +218,17 @@ namespace seri::system
 		glm::vec3 position = GetPosition(transform->worldMatrix);
 
 		debug::DebugDraw::DrawWireSphere(position, light->range, glm::vec4{ light->color, 1.0f });
+	}
+
+	void LightSystem::SetAmbient(UniformBufferLight& outUBO)
+	{
+		auto scene = scene::SceneManager::GetActiveScene();
+		if (!scene)
+		{
+			return;
+		}
+
+		outUBO.ambient.x = scene->GetSceneComponent().ambientIntensity;
 	}
 
 	glm::vec3 LightSystem::GetShadowCenter(const glm::vec3& lightDir, const glm::vec3& up, float orthoSize)

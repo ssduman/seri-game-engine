@@ -3,6 +3,7 @@ Unreleased
 * Added job system
 * Parallelized asset loading
 * Added frustum culling
+* Added scene ambient intensity
 
 v0.3.0 - 2026-10-05
 * Fixed normal calculation

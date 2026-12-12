@@ -57,6 +57,11 @@ namespace seri::component
 			component.backgroundMode = static_cast<seri::util::BackgroundMode>(YAMLUtil::GetType<int>(environmentNode["BackgroundMode"]));
 			component.backgroundColor = YAMLUtil::Vec3FromYAML(environmentNode["BackgroundColor"]);
 			component.skyboxAssetId = YAMLUtil::GetType<uint64_t>(environmentNode["SkyboxAssetID"]);
+
+			if (environmentNode["AmbientIntensity"])
+			{
+				component.ambientIntensity = YAMLUtil::GetType<float>(environmentNode["AmbientIntensity"]);
+			}
 		}
 
 		if (node["PostProcess"])
@@ -81,6 +86,7 @@ namespace seri::component
 		environmentNode["BackgroundMode"] = static_cast<int>(component.backgroundMode);
 		environmentNode["BackgroundColor"] = YAMLUtil::Vec3ToYAML(component.backgroundColor);
 		environmentNode["SkyboxAssetID"] = component.skyboxAssetId;
+		environmentNode["AmbientIntensity"] = component.ambientIntensity;
 
 		YAML::Node postNode;
 		postNode["FxaaEnabled"] = component.postProcess.fxaaEnabled;

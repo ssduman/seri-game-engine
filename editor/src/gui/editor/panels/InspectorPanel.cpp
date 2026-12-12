@@ -108,6 +108,8 @@ namespace seri::editor
 					break;
 			}
 
+			changed |= DrawFloat("Ambient", sceneComponent.ambientIntensity, 0.01f, 0.0f, 10.0f);
+
 			if (changed)
 			{
 				scene->SetAsDirty();
