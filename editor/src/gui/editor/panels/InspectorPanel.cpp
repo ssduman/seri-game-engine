@@ -818,6 +818,7 @@ namespace seri::editor
 
 			changed |= DrawFloat("Intensity", pointLightComp->intensity, 0.1f, 0.0f, 200.0f);
 			changed |= DrawFloat("Range", pointLightComp->range, 0.1f, 0.0f, 1000.0f);
+			changed |= DrawBool("Cast Shadow", pointLightComp->castShadow);
 			changed |= DrawColorVec3("Color", pointLightComp->color, 0.05f);
 
 			if (changed)

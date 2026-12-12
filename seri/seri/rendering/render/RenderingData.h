@@ -31,9 +31,9 @@ namespace seri
 
 	struct UniformBufferPointLight
 	{
-		glm::vec4 position;
+		glm::vec4 position; // w=range
 		glm::vec4 color;
-		glm::vec4 params; // x=constant, y=linear, z=quadratic, w=unused
+		glm::vec4 params; // x=constant, y=linear, z=quadratic, w=shadow index (-1 = none)
 	};
 
 	struct UniformBufferLight
@@ -68,6 +68,9 @@ namespace seri
 
 		glm::mat4 spotLightViewProj[literals::kMaxSpotLightShadowCount];
 		glm::ivec4 spotLightShadowCount{ 0 };
+
+		glm::mat4 pointLightViewProj[literals::kMaxPointLightShadowCount * 6];
+		glm::ivec4 pointLightShadowCount{ 0 };
 	};
 
 	struct PostProcessSettings

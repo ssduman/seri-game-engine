@@ -75,11 +75,22 @@ namespace seri::editor
 
 		if (ctx.showGizmos && seri::scene::SceneManager::GetState() == seri::scene::SceneState::edit)
 		{
+			uint64_t hoveredLightId = ShowLightIcons(ctx, imageMin, imageMax);
+
 			ShowGizmo(imageMin, imageSize);
 			bool entityGizmoHovered = ShowEntityGizmo(ctx, imageMin, imageSize);
 			ShowGizmoToolbar(imageMin);
 
 			gizmoHovered = ImGuizmo::IsViewManipulateHovered() || entityGizmoHovered;
+
+			if (!gizmoHovered && hoveredLightId != 0 && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsMouseDown(ImGuiMouseButton_Right))
+			{
+				ctx.selectedEntityId = hoveredLightId;
+				ctx.inspectorType = InspectorType::entity;
+				ctx.revealSelectedEntity = true;
+			}
+
+			gizmoHovered = gizmoHovered || hoveredLightId != 0;
 		}
 
 		PickEntity(ctx, imageMin, imageMax, gizmoHovered);
@@ -437,6 +448,125 @@ namespace seri::editor
 		{
 			ctx.selectedEntityId = 0;
 			ctx.inspectorType = InspectorType::none;
+		}
+	}
+
+	uint64_t ScenePanel::ShowLightIcons(GUIContext& ctx, const ImVec2& imageMin, const ImVec2& imageMax)
+	{
+		auto camera = seri::Graphic::GetEditorCamera();
+		glm::mat4 viewProj = camera->GetProjection() * camera->GetView();
+
+		auto& registry = seri::scene::SceneManager::GetRegistry();
+
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		drawList->PushClipRect(imageMin, imageMax, true);
+
+		ImVec2 mouse = ImGui::GetMousePos();
+		bool windowHovered = ImGui::IsWindowHovered();
+		uint64_t hoveredId = 0;
+
+		auto view = registry.view<seri::component::IDComponent, seri::component::TransformComponent>();
+		for (auto entity : view)
+		{
+			auto& idComp = view.get<seri::component::IDComponent>(entity);
+			auto& transform = view.get<seri::component::TransformComponent>(entity);
+			if (!transform.isActiveInHierarchy)
+			{
+				continue;
+			}
+
+			LightIconType type;
+			glm::vec3 color;
+			if (auto* light = registry.try_get<seri::component::DirectionalLightComponent>(entity))
+			{
+				type = LightIconType::directional;
+				color = light->color;
+			}
+			else if (auto* light = registry.try_get<seri::component::SpotLightComponent>(entity))
+			{
+				type = LightIconType::spot;
+				color = light->color;
+			}
+			else if (auto* light = registry.try_get<seri::component::PointLightComponent>(entity))
+			{
+				type = LightIconType::point;
+				color = light->color;
+			}
+			else
+			{
+				continue;
+			}
+
+			glm::vec4 clip = viewProj * glm::vec4(glm::vec3(transform.worldMatrix[3]), 1.0f);
+			if (clip.w <= 0.01f)
+			{
+				continue;
+			}
+
+			glm::vec2 ndc = glm::vec2(clip) / clip.w;
+			ImVec2 center{
+				imageMin.x + (ndc.x * 0.5f + 0.5f) * (imageMax.x - imageMin.x),
+				imageMin.y + (0.5f - ndc.y * 0.5f) * (imageMax.y - imageMin.y)
+			};
+
+			float dx = mouse.x - center.x;
+			float dy = mouse.y - center.y;
+			bool hovered = windowHovered &&
+				mouse.x >= imageMin.x && mouse.x < imageMax.x && mouse.y >= imageMin.y && mouse.y < imageMax.y &&
+				dx * dx + dy * dy <= kLightIconRadius * kLightIconRadius;
+			if (hovered)
+			{
+				hoveredId = idComp.id;
+			}
+
+			bool selected = ctx.inspectorType == InspectorType::entity && ctx.selectedEntityId == idComp.id;
+
+			DrawLightIcon(drawList, center, type, color, hovered || selected);
+		}
+
+		drawList->PopClipRect();
+
+		return hoveredId;
+	}
+
+	void ScenePanel::DrawLightIcon(ImDrawList* drawList, const ImVec2& center, LightIconType type, const glm::vec3& color, bool highlighted)
+	{
+		ImU32 fill = ImGui::ColorConvertFloat4ToU32(ImVec4(color.r, color.g, color.b, 1.0f));
+		ImU32 beam = ImGui::ColorConvertFloat4ToU32(ImVec4(color.r, color.g, color.b, 0.6f));
+
+		drawList->AddCircleFilled(center, kLightIconRadius, IM_COL32(20, 20, 20, 150));
+		if (highlighted)
+		{
+			drawList->AddCircle(center, kLightIconRadius, IM_COL32(255, 160, 40, 255), 0, 2.0f);
+		}
+
+		switch (type)
+		{
+			case LightIconType::directional:
+				{
+					drawList->AddCircleFilled(center, 4.0f, fill);
+					for (int i = 0; i < 8; i++)
+					{
+						float angle = i * glm::quarter_pi<float>();
+						float c = std::cos(angle);
+						float s = std::sin(angle);
+						drawList->AddLine(ImVec2(center.x + c * 6.0f, center.y + s * 6.0f), ImVec2(center.x + c * 9.0f, center.y + s * 9.0f), fill, 1.5f);
+					}
+				}
+				break;
+			case LightIconType::spot:
+				{
+					drawList->AddTriangleFilled(ImVec2(center.x, center.y - 5.0f), ImVec2(center.x - 6.5f, center.y + 7.5f), ImVec2(center.x + 6.5f, center.y + 7.5f), beam);
+					drawList->AddCircleFilled(ImVec2(center.x, center.y - 5.5f), 3.5f, fill);
+				}
+				break;
+			case LightIconType::point:
+				{
+					drawList->AddCircleFilled(ImVec2(center.x, center.y - 2.5f), 5.5f, fill);
+					drawList->AddRectFilled(ImVec2(center.x - 3.0f, center.y + 3.5f), ImVec2(center.x + 3.0f, center.y + 5.0f), IM_COL32(170, 170, 170, 255));
+					drawList->AddRectFilled(ImVec2(center.x - 3.0f, center.y + 6.0f), ImVec2(center.x + 3.0f, center.y + 7.5f), IM_COL32(170, 170, 170, 255));
+				}
+				break;
 		}
 	}
 }

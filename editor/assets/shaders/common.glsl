@@ -4,6 +4,7 @@
 #define MAX_SPOT_LIGHTS 8
 #define MAX_POINT_LIGHTS 8
 #define MAX_SPOT_LIGHT_SHADOWS 4
+#define MAX_POINT_LIGHT_SHADOWS 2
 
 const float PI = 3.14159265359;
 
@@ -24,9 +25,9 @@ struct SpotLight
 
 struct PointLight
 {
-    vec4 position;
+    vec4 position; // w = range
     vec4 color;
-    vec4 params; // x = constant, y = linear, z = quadratic, w = unused
+    vec4 params; // x = constant, y = linear, z = quadratic, w = shadow index (-1 = none)
 };
 
 // layout(std140, binding = 0) uniform CameraBuffer
@@ -62,6 +63,9 @@ layout(std140, binding = 3) uniform ShadowBuffer
 
     mat4 u_spot_light_view_proj[MAX_SPOT_LIGHT_SHADOWS];
     ivec4 u_spot_light_shadow_count;
+
+    mat4 u_point_light_view_proj[MAX_POINT_LIGHT_SHADOWS * 6];
+    ivec4 u_point_light_shadow_count;
 };
 
 float Saturate(float x) 
@@ -251,6 +255,56 @@ float ShadowSpot(sampler2DShadow shadowMap, mat4 lightViewProj, vec3 pos, vec3 N
     return shadow / 9.0;
 }
 
+float ShadowPoint(sampler2DShadow shadowMap, int index, vec3 lightPos, vec3 pos, vec3 N)
+{
+    vec3 toLight = lightPos - pos;
+    float dist = length(toLight);
+    vec3 L = toLight / max(dist, 0.001);
+    float NdotL = Saturate(dot(N, L));
+    vec3 biasedPos = pos + N * (dist * 0.006 * (1.0 - NdotL)) + L * (dist * 0.003);
+
+    vec3 v = biasedPos - lightPos;
+    vec3 a = abs(v);
+    int face;
+    if (a.x >= a.y && a.x >= a.z)
+    {
+        face = v.x > 0.0 ? 0 : 1;
+    }
+    else if (a.y >= a.z)
+    {
+        face = v.y > 0.0 ? 2 : 3;
+    }
+    else
+    {
+        face = v.z > 0.0 ? 4 : 5;
+    }
+
+    vec4 ls = u_point_light_view_proj[index * 6 + face] * vec4(biasedPos, 1.0);
+    vec3 p = ls.xyz / ls.w;
+    p = p * 0.5 + 0.5;
+
+    if (p.z > 1.0)
+    {
+        return 1.0;
+    }
+
+    vec2 tileSize = vec2(1.0 / 3.0, 1.0 / 2.0);
+    vec2 tile = vec2(face % 3, face / 3);
+    vec2 texelSize = 1.0 / (vec2(textureSize(shadowMap, 0)) * tileSize);
+
+    // 3x3 PCF, clamped inside the face so it does not sample the neighbor face
+    float shadow = 0.0;
+    for (int x = -1; x <= 1; x++)
+    {
+        for (int y = -1; y <= 1; y++)
+        {
+            vec2 uv = clamp(p.xy + vec2(x, y) * texelSize, texelSize * 0.5, 1.0 - texelSize * 0.5);
+            shadow += texture(shadowMap, vec3((tile + uv) * tileSize, p.z));
+        }
+    }
+    return shadow / 9.0;
+}
+
 vec3 BRDF_PBR(vec3 N, vec3 V, vec3 L, vec3 radiance, vec3 albedo, float roughness, float metallic)
 {
     vec3 H = normalize(V + L);
@@ -348,7 +402,10 @@ vec3 PBR_Point_Light(vec3 pos, PointLight pointLight, vec3 N, vec3 V, vec3 albed
     float linear = pointLight.params.y;
     float quadratic = pointLight.params.z;
     float attenuation = 1.0 / max(constant + linear * lightDist + quadratic * lightDist * lightDist, 0.01);
-    
+
+    float window = Saturate(1.0 - pow(lightDist / pointLight.position.w, 4.0));
+    attenuation *= window * window;
+
     vec3 radiance = pointLight.color.rgb * attenuation;
 
     return BRDF_PBR(N, V, L, radiance, albedo, roughness, metallic);

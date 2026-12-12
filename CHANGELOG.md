@@ -5,6 +5,8 @@ Unreleased
 * Added frustum culling
 * Added scene ambient intensity, ambient color and exposure
 * Added distance fog
+* Added point light shadows
+* Added light icons to scene view
 
 v0.3.0 - 2026-10-05
 * Fixed normal calculation

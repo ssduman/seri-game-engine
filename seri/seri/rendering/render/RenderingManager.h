@@ -239,6 +239,31 @@ namespace seri
 			_renderingManager->spotShadowCount = count;
 		}
 
+		static std::shared_ptr<FramebufferBase> GetPointShadowRT(int index)
+		{
+			return _renderingManager->pointShadowRTs[index];
+		}
+
+		static glm::mat4 GetPointShadowLightViewProj(int index, int face)
+		{
+			return _renderingManager->pointShadowLightViewProjs[index * 6 + face];
+		}
+
+		static void SetPointShadowLightViewProj(int index, int face, const glm::mat4& m)
+		{
+			_renderingManager->pointShadowLightViewProjs[index * 6 + face] = m;
+		}
+
+		static int GetPointShadowCount()
+		{
+			return _renderingManager->pointShadowCount;
+		}
+
+		static void SetPointShadowCount(int count)
+		{
+			_renderingManager->pointShadowCount = count;
+		}
+
 		static bool GetEditorWireframe()
 		{
 			return _renderingManager->editorWireframe;

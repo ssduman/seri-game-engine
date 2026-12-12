@@ -320,6 +320,28 @@ namespace seri
 					}
 				}
 
+				// point light shadows, faces in a 3x2 atlas
+				{
+					int pointShadowCount = seri::RenderingManager::GetPointShadowCount();
+					for (int i = 0; i < pointShadowCount; i++)
+					{
+						auto pointShadowRT = seri::RenderingManager::GetPointShadowRT(i);
+						pointShadowRT->Bind();
+						seri::RenderingManager::SetViewport(0, 0, pointShadowRT->GetWidth(), pointShadowRT->GetHeight());
+						seri::RenderingManager::Clear();
+
+						int faceWidth = pointShadowRT->GetWidth() / 3;
+						int faceHeight = pointShadowRT->GetHeight() / 2;
+						for (int face = 0; face < 6; face++)
+						{
+							seri::RenderingManager::SetViewport((face % 3) * faceWidth, (face / 3) * faceHeight, faceWidth, faceHeight);
+							DrawShadowItems(pass, seri::RenderingManager::GetPointShadowLightViewProj(i, face));
+						}
+
+						pointShadowRT->Unbind();
+					}
+				}
+
 				continue;
 			}
 
@@ -361,6 +383,15 @@ namespace seri
 					if (spotShadowDepthTex)
 					{
 						spotShadowDepthTex->Bind(static_cast<int>(seri::TextureSlotName::spot_shadow_0) + i);
+					}
+				}
+
+				for (int i = 0; i < literals::kMaxPointLightShadowCount; i++)
+				{
+					const auto& pointShadowDepthTex = seri::RenderingManager::GetPointShadowRT(i)->GetDepthTexture();
+					if (pointShadowDepthTex)
+					{
+						pointShadowDepthTex->Bind(static_cast<int>(seri::TextureSlotName::point_shadow_0) + i);
 					}
 				}
 			}
@@ -420,6 +451,8 @@ namespace seri
 					cmd.material->SetInt(literals::kUniformSpotLightShadowMap1, static_cast<int>(seri::TextureSlotName::spot_shadow_1));
 					cmd.material->SetInt(literals::kUniformSpotLightShadowMap2, static_cast<int>(seri::TextureSlotName::spot_shadow_2));
 					cmd.material->SetInt(literals::kUniformSpotLightShadowMap3, static_cast<int>(seri::TextureSlotName::spot_shadow_3));
+					cmd.material->SetInt(literals::kUniformPointLightShadowMap0, static_cast<int>(seri::TextureSlotName::point_shadow_0));
+					cmd.material->SetInt(literals::kUniformPointLightShadowMap1, static_cast<int>(seri::TextureSlotName::point_shadow_1));
 				}
 
 				cmd.material->Apply();

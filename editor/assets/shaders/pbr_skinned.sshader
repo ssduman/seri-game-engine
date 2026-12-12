@@ -61,6 +61,8 @@ uniform sampler2DShadow u_spot_light_shadow_map_0;
 uniform sampler2DShadow u_spot_light_shadow_map_1;
 uniform sampler2DShadow u_spot_light_shadow_map_2;
 uniform sampler2DShadow u_spot_light_shadow_map_3;
+uniform sampler2DShadow u_point_light_shadow_map_0;
+uniform sampler2DShadow u_point_light_shadow_map_1;
 
 out vec4 final_color;
 
@@ -110,7 +112,19 @@ void main()
     }
     for (int i = 0; i < min(u_point_light_count.x, MAX_POINT_LIGHTS); i++)
     {
-        color += PBR_Point_Light(sent_pos.xyz, u_point_lights[i], N, V, albedo, roughness, metallic);
+        vec3 pointColor = PBR_Point_Light(sent_pos.xyz, u_point_lights[i], N, V, albedo, roughness, metallic);
+
+        int shadowIndex = int(u_point_lights[i].params.w);
+        if (shadowIndex >= 0 && shadowIndex < u_point_light_shadow_count.x)
+        {
+            vec3 lightPos = u_point_lights[i].position.xyz;
+            float shadow = 1.0;
+            if (shadowIndex == 0) shadow = ShadowPoint(u_point_light_shadow_map_0, 0, lightPos, sent_pos.xyz, N);
+            else if (shadowIndex == 1) shadow = ShadowPoint(u_point_light_shadow_map_1, 1, lightPos, sent_pos.xyz, N);
+            pointColor *= shadow;
+        }
+
+        color += pointColor;
     }
 
     vec3 ambient = vec3(0.03) * u_ambient.rgb * albedo * ao;

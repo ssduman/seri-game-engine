@@ -397,6 +397,10 @@ namespace seri::component
 		component.range = YAMLUtil::GetType<float>(node["Range"]);
 		component.intensity = YAMLUtil::GetType<float>(node["Intensity"]);
 		component.color = YAMLUtil::Vec3FromYAML(node["Color"]);
+		if (node["CastShadow"])
+		{
+			component.castShadow = YAMLUtil::GetType<bool>(node["CastShadow"]);
+		}
 		return component;
 	}
 	YAML::Node PointLightComponent::Serialize(const PointLightComponent& component)
@@ -404,6 +408,7 @@ namespace seri::component
 		YAML::Node node;
 		node["Range"] = component.range;
 		node["Intensity"] = component.intensity;
+		node["CastShadow"] = component.castShadow;
 		node["Color"] = YAMLUtil::Vec3ToYAML(component.color);
 		return node;
 	}

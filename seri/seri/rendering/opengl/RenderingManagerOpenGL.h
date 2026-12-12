@@ -153,6 +153,27 @@ namespace seri
 				}
 			}
 
+			// point light shadows, 6 cube faces in a 3x2 atlas
+			{
+				TextureDesc textureDescShadow{};
+				textureDescShadow.format = TextureFormat::depth__depth32float;
+				textureDescShadow.wrapS = TextureWrap::clamp_to_edge;
+				textureDescShadow.wrapT = TextureWrap::clamp_to_edge;
+				textureDescShadow.magFilter = TextureMagFilter::linear;
+				textureDescShadow.minFilter = TextureMinFilter::linear;
+				textureDescShadow.compareMode = TextureCompareMode::ref_to_texture;
+				textureDescShadow.compareFunc = TextureCompareFunc::l_equal;
+
+				for (int i = 0; i < literals::kMaxPointLightShadowCount; i++)
+				{
+					FramebufferDesc framebufferDesc{};
+					framebufferDesc.width = 1024 * 3;
+					framebufferDesc.height = 1024 * 2;
+					framebufferDesc.AddAttachments({ textureDescShadow });
+					pointShadowRTs[i] = FramebufferBase::Create(framebufferDesc);
+				}
+			}
+
 			_initialized = true;
 
 			LIB_LOGGER(info, rendering) << "opengl rendering manager successfully";

@@ -59,6 +59,7 @@ namespace seri
 		std::shared_ptr<FramebufferBase> pickingRT{ nullptr };
 		std::shared_ptr<FramebufferBase> shadowRT{ nullptr };
 		std::shared_ptr<FramebufferBase> spotShadowRTs[literals::kMaxSpotLightShadowCount];
+		std::shared_ptr<FramebufferBase> pointShadowRTs[literals::kMaxPointLightShadowCount];
 
 		std::shared_ptr<UniformBufferBase> lightUBO{ nullptr };
 		std::shared_ptr<UniformBufferBase> cameraUBO{ nullptr };
@@ -68,6 +69,9 @@ namespace seri
 		
 		int spotShadowCount{ 0 };
 		glm::mat4 spotShadowLightViewProjs[literals::kMaxSpotLightShadowCount];
+
+		int pointShadowCount{ 0 };
+		glm::mat4 pointShadowLightViewProjs[literals::kMaxPointLightShadowCount * 6];
 
 		bool editorWireframe{ false };
 		bool editorDepthView{ false };

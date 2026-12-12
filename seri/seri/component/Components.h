@@ -282,6 +282,7 @@ namespace seri::component
 
 		float range = 10.0f;
 		float intensity = 10.0f;
+		bool castShadow = false;
 		glm::vec3 color{ 1.0f, 1.0f, 1.0f };
 
 		float constant = 1.0f;

@@ -35,6 +35,8 @@ namespace seri::literals
 
 	constexpr const char* kUniformPointLights = "u_point_lights";
 	constexpr const char* kUniformPointLightCount = "u_point_light_count";
+	constexpr const char* kUniformPointLightShadowMap0 = "u_point_light_shadow_map_0";
+	constexpr const char* kUniformPointLightShadowMap1 = "u_point_light_shadow_map_1";
 
 	constexpr const char* kUniformDiffTexture = "u_diff_texture";
 	constexpr const char* kUniformNormalTexture = "u_normal_texture";
@@ -51,4 +53,5 @@ namespace seri::literals
 	constexpr const int kMaxSpotLightCount = 8;
 	constexpr const int kMaxPointLightCount = 8;
 	constexpr const int kMaxSpotLightShadowCount = 4;
+	constexpr const int kMaxPointLightShadowCount = 2;
 }

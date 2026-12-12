@@ -123,6 +123,8 @@ namespace seri::system
 			}
 		}
 
+		RenderingManager::SetPointShadowCount(0);
+
 		auto pointView = registry.view<component::TransformComponent, component::PointLightComponent>();
 		for (auto entity : pointView)
 		{
@@ -139,10 +141,43 @@ namespace seri::system
 				continue;
 			}
 
+			glm::vec3 position = GetPosition(transform.worldMatrix);
+
 			UniformBufferPointLight& pointLightUBO = outUBO.pointLights[outUBO.pointLightCount.x++];
-			pointLightUBO.position = glm::vec4(GetPosition(transform.worldMatrix), 1.0f);
+			pointLightUBO.position = glm::vec4(position, glm::max(light.range, 0.01f));
 			pointLightUBO.color = glm::vec4(light.color * light.intensity, 1.0f);
-			pointLightUBO.params = glm::vec4(light.constant, light.linear, light.quadratic, 0.0f);
+			pointLightUBO.params = glm::vec4(light.constant, light.linear, light.quadratic, -1.0f);
+
+			if (light.castShadow && shadowUBO.pointLightShadowCount.x < literals::kMaxPointLightShadowCount)
+			{
+				static const glm::vec3 directions[6] = {
+					{  1.0f,  0.0f,  0.0f }, { -1.0f,  0.0f,  0.0f },
+					{  0.0f,  1.0f,  0.0f }, {  0.0f, -1.0f,  0.0f },
+					{  0.0f,  0.0f,  1.0f }, {  0.0f,  0.0f, -1.0f },
+				};
+				static const glm::vec3 ups[6] = {
+					{  0.0f, -1.0f,  0.0f }, {  0.0f, -1.0f,  0.0f },
+					{  0.0f,  0.0f,  1.0f }, {  0.0f,  0.0f, -1.0f },
+					{  0.0f, -1.0f,  0.0f }, {  0.0f, -1.0f,  0.0f },
+				};
+
+				float farPlane = glm::max(light.range, 0.01f);
+				float nearPlane = glm::min(0.1f, farPlane * 0.5f);
+
+				int index = shadowUBO.pointLightShadowCount.x;
+				glm::mat4 lightProj = glm::perspective(glm::radians(90.0f), 1.0f, nearPlane, farPlane);
+				for (int face = 0; face < 6; face++)
+				{
+					glm::mat4 lightViewProj = lightProj * glm::lookAt(position, position + directions[face], ups[face]);
+					shadowUBO.pointLightViewProj[index * 6 + face] = lightViewProj;
+					RenderingManager::SetPointShadowLightViewProj(index, face, lightViewProj);
+				}
+
+				pointLightUBO.params.w = static_cast<float>(index);
+
+				shadowUBO.pointLightShadowCount.x += 1;
+				RenderingManager::SetPointShadowCount(shadowUBO.pointLightShadowCount.x);
+			}
 		}
 
 		SetEnvironment(outUBO);

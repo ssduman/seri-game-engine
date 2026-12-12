@@ -138,6 +138,8 @@ namespace seri
 			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap1) ||
 			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap2) ||
 			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap3) ||
+			uniformName.starts_with(seri::literals::kUniformPointLightShadowMap0) ||
+			uniformName.starts_with(seri::literals::kUniformPointLightShadowMap1) ||
 			false
 			)
 		{

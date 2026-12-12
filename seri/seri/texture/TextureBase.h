@@ -24,6 +24,8 @@ namespace seri
 		spot_shadow_1,
 		spot_shadow_2,
 		spot_shadow_3,
+		point_shadow_0,
+		point_shadow_1,
 	};
 
 	enum class TextureFormat
