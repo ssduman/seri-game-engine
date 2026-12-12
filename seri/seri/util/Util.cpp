@@ -134,12 +134,8 @@ namespace seri
 			uniformName.starts_with(seri::literals::kUniformProjection) ||
 			uniformName.starts_with(seri::literals::kUniformCameraPos) ||
 			uniformName.starts_with(seri::literals::kUniformDirLightShadowMap) ||
-			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap0) ||
-			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap1) ||
-			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap2) ||
-			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap3) ||
-			uniformName.starts_with(seri::literals::kUniformPointLightShadowMap0) ||
-			uniformName.starts_with(seri::literals::kUniformPointLightShadowMap1) ||
+			uniformName.starts_with(seri::literals::kUniformSpotLightShadowMap) ||
+			uniformName.starts_with(seri::literals::kUniformPointLightShadowMap) ||
 			false
 			)
 		{

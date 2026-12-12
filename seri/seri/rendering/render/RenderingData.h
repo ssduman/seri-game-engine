@@ -22,7 +22,7 @@ namespace seri
 
 	struct UniformBufferSpotLight
 	{
-		glm::vec4 position;
+		glm::vec4 position; // w=range
 		glm::vec4 direction;
 		glm::vec4 color;
 		glm::vec4 params;  // x=innerCos, y=outerCos, z=constant, w=linear

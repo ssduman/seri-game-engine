@@ -304,42 +304,47 @@ namespace seri
 					rt->Unbind();
 				}
 
-				// spot light shadows
+				// spot light shadows, one row with a tile per light
+				int spotShadowCount = seri::RenderingManager::GetSpotShadowCount();
+				if (spotShadowCount > 0)
 				{
-					int spotShadowCount = seri::RenderingManager::GetSpotShadowCount();
+					auto spotShadowRT = seri::RenderingManager::GetSpotShadowRT();
+					spotShadowRT->Bind();
+					seri::RenderingManager::SetViewport(0, 0, spotShadowRT->GetWidth(), spotShadowRT->GetHeight());
+					seri::RenderingManager::Clear();
+
+					int tileWidth = spotShadowRT->GetWidth() / literals::kMaxSpotLightShadowCount;
+					int tileHeight = spotShadowRT->GetHeight();
 					for (int i = 0; i < spotShadowCount; i++)
 					{
-						auto spotShadowRT = seri::RenderingManager::GetSpotShadowRT(i);
-						spotShadowRT->Bind();
-						seri::RenderingManager::SetViewport(0, 0, spotShadowRT->GetWidth(), spotShadowRT->GetHeight());
-						seri::RenderingManager::Clear();
-
+						seri::RenderingManager::SetViewport(i * tileWidth, 0, tileWidth, tileHeight);
 						DrawShadowItems(pass, seri::RenderingManager::GetSpotShadowLightViewProj(i));
-
-						spotShadowRT->Unbind();
 					}
+
+					spotShadowRT->Unbind();
 				}
 
-				// point light shadows, faces in a 3x2 atlas
+				// point light shadows, one row of 6 cube faces per light
+				int pointShadowCount = seri::RenderingManager::GetPointShadowCount();
+				if (pointShadowCount > 0)
 				{
-					int pointShadowCount = seri::RenderingManager::GetPointShadowCount();
+					auto pointShadowRT = seri::RenderingManager::GetPointShadowRT();
+					pointShadowRT->Bind();
+					seri::RenderingManager::SetViewport(0, 0, pointShadowRT->GetWidth(), pointShadowRT->GetHeight());
+					seri::RenderingManager::Clear();
+
+					int faceWidth = pointShadowRT->GetWidth() / 6;
+					int faceHeight = pointShadowRT->GetHeight() / literals::kMaxPointLightShadowCount;
 					for (int i = 0; i < pointShadowCount; i++)
 					{
-						auto pointShadowRT = seri::RenderingManager::GetPointShadowRT(i);
-						pointShadowRT->Bind();
-						seri::RenderingManager::SetViewport(0, 0, pointShadowRT->GetWidth(), pointShadowRT->GetHeight());
-						seri::RenderingManager::Clear();
-
-						int faceWidth = pointShadowRT->GetWidth() / 3;
-						int faceHeight = pointShadowRT->GetHeight() / 2;
 						for (int face = 0; face < 6; face++)
 						{
-							seri::RenderingManager::SetViewport((face % 3) * faceWidth, (face / 3) * faceHeight, faceWidth, faceHeight);
+							seri::RenderingManager::SetViewport(face * faceWidth, i * faceHeight, faceWidth, faceHeight);
 							DrawShadowItems(pass, seri::RenderingManager::GetPointShadowLightViewProj(i, face));
 						}
-
-						pointShadowRT->Unbind();
 					}
+
+					pointShadowRT->Unbind();
 				}
 
 				continue;
@@ -377,22 +382,16 @@ namespace seri
 					shadowDepthTex->Bind(static_cast<int>(seri::TextureSlotName::dir_shadow));
 				}
 
-				for (int i = 0; i < literals::kMaxSpotLightShadowCount; i++)
+				const auto& spotShadowDepthTex = seri::RenderingManager::GetSpotShadowRT()->GetDepthTexture();
+				if (spotShadowDepthTex)
 				{
-					const auto& spotShadowDepthTex = seri::RenderingManager::GetSpotShadowRT(i)->GetDepthTexture();
-					if (spotShadowDepthTex)
-					{
-						spotShadowDepthTex->Bind(static_cast<int>(seri::TextureSlotName::spot_shadow_0) + i);
-					}
+					spotShadowDepthTex->Bind(static_cast<int>(seri::TextureSlotName::spot_shadow));
 				}
 
-				for (int i = 0; i < literals::kMaxPointLightShadowCount; i++)
+				const auto& pointShadowDepthTex = seri::RenderingManager::GetPointShadowRT()->GetDepthTexture();
+				if (pointShadowDepthTex)
 				{
-					const auto& pointShadowDepthTex = seri::RenderingManager::GetPointShadowRT(i)->GetDepthTexture();
-					if (pointShadowDepthTex)
-					{
-						pointShadowDepthTex->Bind(static_cast<int>(seri::TextureSlotName::point_shadow_0) + i);
-					}
+					pointShadowDepthTex->Bind(static_cast<int>(seri::TextureSlotName::point_shadow));
 				}
 			}
 
@@ -447,12 +446,8 @@ namespace seri
 					cmd.material->SetMat4(literals::kUniformProjection, projection);
 					cmd.material->SetFloat4(literals::kUniformCameraPos, camPos);
 					cmd.material->SetInt(literals::kUniformDirLightShadowMap, static_cast<int>(seri::TextureSlotName::dir_shadow));
-					cmd.material->SetInt(literals::kUniformSpotLightShadowMap0, static_cast<int>(seri::TextureSlotName::spot_shadow_0));
-					cmd.material->SetInt(literals::kUniformSpotLightShadowMap1, static_cast<int>(seri::TextureSlotName::spot_shadow_1));
-					cmd.material->SetInt(literals::kUniformSpotLightShadowMap2, static_cast<int>(seri::TextureSlotName::spot_shadow_2));
-					cmd.material->SetInt(literals::kUniformSpotLightShadowMap3, static_cast<int>(seri::TextureSlotName::spot_shadow_3));
-					cmd.material->SetInt(literals::kUniformPointLightShadowMap0, static_cast<int>(seri::TextureSlotName::point_shadow_0));
-					cmd.material->SetInt(literals::kUniformPointLightShadowMap1, static_cast<int>(seri::TextureSlotName::point_shadow_1));
+					cmd.material->SetInt(literals::kUniformSpotLightShadowMap, static_cast<int>(seri::TextureSlotName::spot_shadow));
+					cmd.material->SetInt(literals::kUniformPointLightShadowMap, static_cast<int>(seri::TextureSlotName::point_shadow));
 				}
 
 				cmd.material->Apply();

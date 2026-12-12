@@ -131,29 +131,7 @@ namespace seri
 				shadowRT = FramebufferBase::Create(framebufferDesc);
 			}
 
-			// spot light shadows
-			{
-				TextureDesc textureDescShadow{};
-				textureDescShadow.format = TextureFormat::depth__depth32float;
-				textureDescShadow.wrapS = TextureWrap::clamp_to_border;
-				textureDescShadow.wrapT = TextureWrap::clamp_to_border;
-				textureDescShadow.magFilter = TextureMagFilter::linear;
-				textureDescShadow.minFilter = TextureMinFilter::linear;
-				textureDescShadow.compareMode = TextureCompareMode::ref_to_texture;
-				textureDescShadow.compareFunc = TextureCompareFunc::l_equal;
-				textureDescShadow.borderColor = glm::vec4{ 1.0f, 1.0f, 1.0f, 1.0f };
-
-				for (int i = 0; i < literals::kMaxSpotLightShadowCount; i++)
-				{
-					FramebufferDesc framebufferDesc{};
-					framebufferDesc.width = 1024;
-					framebufferDesc.height = 1024;
-					framebufferDesc.AddAttachments({ textureDescShadow });
-					spotShadowRTs[i] = FramebufferBase::Create(framebufferDesc);
-				}
-			}
-
-			// point light shadows, 6 cube faces in a 3x2 atlas
+			// spot light shadows, one row with a tile per light
 			{
 				TextureDesc textureDescShadow{};
 				textureDescShadow.format = TextureFormat::depth__depth32float;
@@ -164,14 +142,29 @@ namespace seri
 				textureDescShadow.compareMode = TextureCompareMode::ref_to_texture;
 				textureDescShadow.compareFunc = TextureCompareFunc::l_equal;
 
-				for (int i = 0; i < literals::kMaxPointLightShadowCount; i++)
-				{
-					FramebufferDesc framebufferDesc{};
-					framebufferDesc.width = 1024 * 3;
-					framebufferDesc.height = 1024 * 2;
-					framebufferDesc.AddAttachments({ textureDescShadow });
-					pointShadowRTs[i] = FramebufferBase::Create(framebufferDesc);
-				}
+				FramebufferDesc framebufferDesc{};
+				framebufferDesc.width = 1024 * literals::kMaxSpotLightShadowCount;
+				framebufferDesc.height = 1024;
+				framebufferDesc.AddAttachments({ textureDescShadow });
+				spotShadowRT = FramebufferBase::Create(framebufferDesc);
+			}
+
+			// point light shadows, one row of 6 cube faces per light
+			{
+				TextureDesc textureDescShadow{};
+				textureDescShadow.format = TextureFormat::depth__depth32float;
+				textureDescShadow.wrapS = TextureWrap::clamp_to_edge;
+				textureDescShadow.wrapT = TextureWrap::clamp_to_edge;
+				textureDescShadow.magFilter = TextureMagFilter::linear;
+				textureDescShadow.minFilter = TextureMinFilter::linear;
+				textureDescShadow.compareMode = TextureCompareMode::ref_to_texture;
+				textureDescShadow.compareFunc = TextureCompareFunc::l_equal;
+
+				FramebufferDesc framebufferDesc{};
+				framebufferDesc.width = 1024 * 6;
+				framebufferDesc.height = 1024 * literals::kMaxPointLightShadowCount;
+				framebufferDesc.AddAttachments({ textureDescShadow });
+				pointShadowRT = FramebufferBase::Create(framebufferDesc);
 			}
 
 			_initialized = true;

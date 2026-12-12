@@ -373,6 +373,10 @@ namespace seri::component
 	SpotLightComponent SpotLightComponent::Deserialize(const YAML::Node& node)
 	{
 		SpotLightComponent component{};
+		if (node["Range"])
+		{
+			component.range = YAMLUtil::GetType<float>(node["Range"]);
+		}
 		component.intensity = YAMLUtil::GetType<float>(node["Intensity"]);
 		component.innerAngle = YAMLUtil::GetType<float>(node["InnerAngle"]);
 		component.outerAngle = YAMLUtil::GetType<float>(node["OuterAngle"]);
@@ -383,6 +387,7 @@ namespace seri::component
 	YAML::Node SpotLightComponent::Serialize(const SpotLightComponent& component)
 	{
 		YAML::Node node;
+		node["Range"] = component.range;
 		node["Intensity"] = component.intensity;
 		node["InnerAngle"] = component.innerAngle;
 		node["OuterAngle"] = component.outerAngle;

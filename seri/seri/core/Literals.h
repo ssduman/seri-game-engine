@@ -28,15 +28,11 @@ namespace seri::literals
 
 	constexpr const char* kUniformSpotLights = "u_spot_lights";
 	constexpr const char* kUniformSpotLightCount = "u_spot_light_count";
-	constexpr const char* kUniformSpotLightShadowMap0 = "u_spot_light_shadow_map_0";
-	constexpr const char* kUniformSpotLightShadowMap1 = "u_spot_light_shadow_map_1";
-	constexpr const char* kUniformSpotLightShadowMap2 = "u_spot_light_shadow_map_2";
-	constexpr const char* kUniformSpotLightShadowMap3 = "u_spot_light_shadow_map_3";
+	constexpr const char* kUniformSpotLightShadowMap = "u_spot_light_shadow_map";
 
 	constexpr const char* kUniformPointLights = "u_point_lights";
 	constexpr const char* kUniformPointLightCount = "u_point_light_count";
-	constexpr const char* kUniformPointLightShadowMap0 = "u_point_light_shadow_map_0";
-	constexpr const char* kUniformPointLightShadowMap1 = "u_point_light_shadow_map_1";
+	constexpr const char* kUniformPointLightShadowMap = "u_point_light_shadow_map";
 
 	constexpr const char* kUniformDiffTexture = "u_diff_texture";
 	constexpr const char* kUniformNormalTexture = "u_normal_texture";

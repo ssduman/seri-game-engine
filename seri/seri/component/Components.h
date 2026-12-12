@@ -262,6 +262,7 @@ namespace seri::component
 	{
 		static constexpr std::string_view kCompName = "SpotLightComponent";
 
+		float range = 10.0f;
 		float intensity = 10.0f;
 		float innerAngle = 20.0f;
 		float outerAngle = 30.0f;

@@ -789,6 +789,7 @@ namespace seri::editor
 			bool changed = false;
 
 			changed |= DrawFloat("Intensity", spotLightComp->intensity, 0.1f, 0.0f, 200.0f);
+			changed |= DrawFloat("Range", spotLightComp->range, 0.1f, 0.0f, 1000.0f);
 			changed |= DrawFloat("Inner Angle", spotLightComp->innerAngle, 0.1f, 0.0f, 360.0f);
 			changed |= DrawFloat("Outer Angle", spotLightComp->outerAngle, 0.1f, 0.0f, 360.0f);
 			changed |= DrawBool("Cast Shadow", spotLightComp->castShadow);

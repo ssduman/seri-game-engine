@@ -84,7 +84,7 @@ namespace seri::system
 
 			// light ubo
 			UniformBufferSpotLight& spotLight = outUBO.spotLights[outUBO.spotLightCount.x++];
-			spotLight.position = glm::vec4(GetPosition(transform.worldMatrix), 0.0f);
+			spotLight.position = glm::vec4(GetPosition(transform.worldMatrix), glm::max(light.range, 0.01f));
 			spotLight.direction = glm::vec4(GetForward(transform.worldMatrix), 0.0f);
 			spotLight.color = glm::vec4(light.color * light.intensity, 1.0f);
 			spotLight.params = glm::vec4(
@@ -105,8 +105,8 @@ namespace seri::system
 					up = glm::vec3(1.0f, 0.0f, 0.0f);
 				}
 
-				const float nearPlane = 0.1f;
-				const float farPlane = 100.0f;
+				float farPlane = glm::max(light.range, 0.01f);
+				float nearPlane = glm::min(0.1f, farPlane * 0.5f);
 				float fov = glm::radians(light.outerAngle * 2.0f);
 
 				glm::mat4 lightView = glm::lookAt(GetPosition(transform.worldMatrix), GetPosition(transform.worldMatrix) + forward, up);
@@ -230,13 +230,11 @@ namespace seri::system
 			return;
 		}
 
-		const float range = 10.0f;
-
 		glm::vec3 position = GetPosition(transform->worldMatrix);
 		glm::vec3 forward = GetForward(transform->worldMatrix);
 
-		debug::DebugDraw::DrawCone(position, forward, light->outerAngle, range, glm::vec4{ light->color, 1.0f });
-		debug::DebugDraw::DrawCone(position, forward, light->innerAngle, range, glm::vec4{ light->color, 0.35f });
+		debug::DebugDraw::DrawCone(position, forward, light->outerAngle, light->range, glm::vec4{ light->color, 1.0f });
+		debug::DebugDraw::DrawCone(position, forward, light->innerAngle, light->range, glm::vec4{ light->color, 0.35f });
 	}
 
 	void LightSystem::DrawPointLightGizmo(entt::entity entity)

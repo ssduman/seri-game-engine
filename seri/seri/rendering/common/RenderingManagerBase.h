@@ -58,8 +58,8 @@ namespace seri
 		std::shared_ptr<FramebufferBase> gameSceneRT{ nullptr };
 		std::shared_ptr<FramebufferBase> pickingRT{ nullptr };
 		std::shared_ptr<FramebufferBase> shadowRT{ nullptr };
-		std::shared_ptr<FramebufferBase> spotShadowRTs[literals::kMaxSpotLightShadowCount];
-		std::shared_ptr<FramebufferBase> pointShadowRTs[literals::kMaxPointLightShadowCount];
+		std::shared_ptr<FramebufferBase> spotShadowRT{ nullptr };
+		std::shared_ptr<FramebufferBase> pointShadowRT{ nullptr };
 
 		std::shared_ptr<UniformBufferBase> lightUBO{ nullptr };
 		std::shared_ptr<UniformBufferBase> cameraUBO{ nullptr };

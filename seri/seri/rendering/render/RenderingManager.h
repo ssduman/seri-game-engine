@@ -214,9 +214,9 @@ namespace seri
 			_renderingManager->dirShadowLightViewProj = m;
 		}
 
-		static std::shared_ptr<FramebufferBase> GetSpotShadowRT(int index)
+		static std::shared_ptr<FramebufferBase> GetSpotShadowRT()
 		{
-			return _renderingManager->spotShadowRTs[index];
+			return _renderingManager->spotShadowRT;
 		}
 
 		static glm::mat4 GetSpotShadowLightViewProj(int index)
@@ -239,9 +239,9 @@ namespace seri
 			_renderingManager->spotShadowCount = count;
 		}
 
-		static std::shared_ptr<FramebufferBase> GetPointShadowRT(int index)
+		static std::shared_ptr<FramebufferBase> GetPointShadowRT()
 		{
-			return _renderingManager->pointShadowRTs[index];
+			return _renderingManager->pointShadowRT;
 		}
 
 		static glm::mat4 GetPointShadowLightViewProj(int index, int face)

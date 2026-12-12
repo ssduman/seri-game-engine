@@ -20,12 +20,8 @@ namespace seri
 		normal,
 		arm,
 		dir_shadow = 8,
-		spot_shadow_0,
-		spot_shadow_1,
-		spot_shadow_2,
-		spot_shadow_3,
-		point_shadow_0,
-		point_shadow_1,
+		spot_shadow,
+		point_shadow,
 	};
 
 	enum class TextureFormat

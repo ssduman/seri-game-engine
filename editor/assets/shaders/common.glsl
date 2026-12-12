@@ -16,7 +16,7 @@ struct DirectionalLight
 
 struct SpotLight
 {
-    vec4 position;
+    vec4 position; // w = range
     vec4 direction;
     vec4 color;
     vec4 params;  // x = innerCos, y = outerCos, z = constant, w = linear
@@ -226,8 +226,27 @@ float ShadowDir(sampler2DShadow shadowMap, vec3 pos, vec3 N, vec3 L)
     return mix(1.0, shadow / 25.0, fade);
 }
 
-float ShadowSpot(sampler2DShadow shadowMap, mat4 lightViewProj, vec3 pos, vec3 N, vec3 L)
+float SampleShadowTile(sampler2DShadow shadowMap, vec2 uv, float depth, vec2 tile, vec2 tileSize)
 {
+    // 3x3 PCF inside one atlas tile, clamped so it does not sample the neighbor tile
+    vec2 texelSize = 1.0 / (vec2(textureSize(shadowMap, 0)) * tileSize);
+    float shadow = 0.0;
+    for (int x = -1; x <= 1; x++)
+    {
+        for (int y = -1; y <= 1; y++)
+        {
+            vec2 p = clamp(uv + vec2(x, y) * texelSize, texelSize * 0.5, 1.0 - texelSize * 0.5);
+            shadow += texture(shadowMap, vec3((tile + p) * tileSize, depth));
+        }
+    }
+    return shadow / 9.0;
+}
+
+float ShadowSpot(sampler2DShadow shadowMap, int index, vec3 pos, vec3 N, vec3 L)
+{
+    // one row with a tile per light
+    mat4 lightViewProj = u_spot_light_view_proj[index];
+
     // perspective depth is not linear, so bias in world space scaled by distance to the light
     float dist = (lightViewProj * vec4(pos, 1.0)).w;
     float NdotL = Saturate(dot(N, L));
@@ -242,17 +261,7 @@ float ShadowSpot(sampler2DShadow shadowMap, mat4 lightViewProj, vec3 pos, vec3 N
         return 1.0;
     }
 
-    // 3x3 PCF
-    vec2 texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
-    float shadow = 0.0;
-    for (int x = -1; x <= 1; x++)
-    {
-        for (int y = -1; y <= 1; y++)
-        {
-            shadow += texture(shadowMap, vec3(p.xy + vec2(x, y) * texelSize, p.z));
-        }
-    }
-    return shadow / 9.0;
+    return SampleShadowTile(shadowMap, p.xy, p.z, vec2(index, 0), vec2(1.0 / float(MAX_SPOT_LIGHT_SHADOWS), 1.0));
 }
 
 float ShadowPoint(sampler2DShadow shadowMap, int index, vec3 lightPos, vec3 pos, vec3 N)
@@ -288,21 +297,7 @@ float ShadowPoint(sampler2DShadow shadowMap, int index, vec3 lightPos, vec3 pos,
         return 1.0;
     }
 
-    vec2 tileSize = vec2(1.0 / 3.0, 1.0 / 2.0);
-    vec2 tile = vec2(face % 3, face / 3);
-    vec2 texelSize = 1.0 / (vec2(textureSize(shadowMap, 0)) * tileSize);
-
-    // 3x3 PCF, clamped inside the face so it does not sample the neighbor face
-    float shadow = 0.0;
-    for (int x = -1; x <= 1; x++)
-    {
-        for (int y = -1; y <= 1; y++)
-        {
-            vec2 uv = clamp(p.xy + vec2(x, y) * texelSize, texelSize * 0.5, 1.0 - texelSize * 0.5);
-            shadow += texture(shadowMap, vec3((tile + uv) * tileSize, p.z));
-        }
-    }
-    return shadow / 9.0;
+    return SampleShadowTile(shadowMap, p.xy, p.z, vec2(face, index), vec2(1.0 / 6.0, 1.0 / float(MAX_POINT_LIGHT_SHADOWS)));
 }
 
 vec3 BRDF_PBR(vec3 N, vec3 V, vec3 L, vec3 radiance, vec3 albedo, float roughness, float metallic)
@@ -387,6 +382,10 @@ vec3 PBR_Spot_Light(vec3 pos, SpotLight spotLight, vec3 N, vec3 V, vec3 albedo, 
     float linear = spotLight.params.w;
     float quadratic = spotLight.params2.x;
     float attenuation = 1.0 / max(constant + linear * lightDist + quadratic * lightDist * lightDist, 0.01);
+
+    float window = Saturate(1.0 - pow(lightDist / spotLight.position.w, 4.0));
+    attenuation *= window * window;
+
     vec3 radiance = spotLight.color.rgb * attenuation * spot;
 
     return BRDF_PBR(N, V, L, radiance, albedo, roughness, metallic);
